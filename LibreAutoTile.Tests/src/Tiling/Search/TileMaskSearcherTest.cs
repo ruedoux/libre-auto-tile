@@ -112,7 +112,7 @@ public class TileMaskSearcherTest
   public void Lookup_ShouldFindBestTileMask_WhenMatchingPatternNoiseHigh()
   {
     // Given
-    TileAtlas tileAtlas = new(new(0, 0), "a");
+    TileAtlas tileAtlas = new(new(0, 0, 0), "a");
     TileMask target = new(topLeft: 0, top: 0);
     Random random = new(8008);
     List<TileMask> items = [.. Enumerable.Range(0, 1000)

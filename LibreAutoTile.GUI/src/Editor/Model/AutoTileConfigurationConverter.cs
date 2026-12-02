@@ -17,7 +17,7 @@ public static class AutoTileConfigurationConverter
     int? wildcardId,
     string? projectRoot = null)
   {
-    var allMasks = GroupMasksByTileId(tileDatabase, projectRoot);
+    var allMasks = GroupMasksByTileId(tileDatabase, imageRootPath, projectRoot);
 
     Dictionary<uint, TileDefinition> tileDefinitions = [];
     foreach (var tile in createdTiles)
@@ -43,7 +43,7 @@ public static class AutoTileConfigurationConverter
   }
 
   public static AutoTileConfiguration LoadConfiguration(
-    string filePath, TileCollection tiles, BitmaskDatabase bitmaskDatabase, string projectRoot = "")
+    string filePath, TileCollection tiles, BitmaskDatabase bitmaskDatabase, string? projectRoot = null)
   {
     if (!File.Exists(filePath))
       throw new InvalidOperationException($"File doesnt exist: '{filePath}'");
@@ -96,7 +96,7 @@ public static class AutoTileConfigurationConverter
     foreach (var (imageFileName, mappedTileData) in imageFileNameToMappedBitmaskData)
       foreach (var (position, guiTileData) in mappedTileData)
         bitmaskDatabase.SetPackedTileData(
-          ToAbsolutePath(projectRoot, imageFileName), GodotTypeMapper.Map(position.ToVector2()), guiTileData);
+          ToAbsoluteImagePath(projectRoot, autoTileConfiguration.ImageRootPath, imageFileName), GodotTypeMapper.Map(position.ToVector2()), guiTileData);
 
     return autoTileConfiguration;
   }
@@ -104,7 +104,7 @@ public static class AutoTileConfigurationConverter
   private static (
     List<string> ImageFileNames,
     Dictionary<int, Dictionary<string, Dictionary<Configuration.Models.Vector3, List<TileMaskData>>>> ByTileId)
-    GroupMasksByTileId(BitmaskDatabase tileDatabase, string? projectRoot)
+    GroupMasksByTileId(BitmaskDatabase tileDatabase, string imageRootPath, string? projectRoot)
   {
     List<string> imageFileNames = [];
     Dictionary<int, Dictionary<string, Dictionary<Configuration.Models.Vector3, List<TileMaskData>>>> byTileId = [];
@@ -113,7 +113,7 @@ public static class AutoTileConfigurationConverter
     {
       string relativeFileName = projectRoot is null
         ? fileName
-        : Path.GetRelativePath(BaseDir(projectRoot), fileName);
+        : Path.GetRelativePath(ImagesBaseDir(projectRoot, imageRootPath), fileName);
       imageFileNames.Add(relativeFileName);
 
       foreach (var (position, bitmaskData) in positionToBitmaskData)
@@ -153,11 +153,17 @@ public static class AutoTileConfigurationConverter
     return (imageFileNames, byTileId);
   }
 
-  private static string BaseDir(string projectRoot)
+  private static string BaseDir(string? projectRoot)
     => string.IsNullOrEmpty(projectRoot) ? "." : projectRoot;
 
-  private static string ToAbsolutePath(string projectRoot, string relativePath)
-    => Path.GetFullPath(Path.Combine(BaseDir(projectRoot), relativePath));
+  public static string GetAbsoluteImageRootPath(string? projectRoot, string imageRootPath)
+    => ImagesBaseDir(projectRoot, imageRootPath);
+
+  private static string ImagesBaseDir(string? projectRoot, string imageRootPath)
+    => Path.GetFullPath(Path.Combine(BaseDir(projectRoot), imageRootPath));
+
+  private static string ToAbsoluteImagePath(string? projectRoot, string imageRootPath, string imageFileName)
+    => Path.GetFullPath(Path.Combine(BaseDir(projectRoot), imageRootPath, imageFileName));
 
   private static Dictionary<string, TileMaskDefinition> BuildTileMaskDefinitions(
     (List<string> ImageFileNames,
@@ -170,9 +176,7 @@ public static class AutoTileConfigurationConverter
     foreach (var imageFileName in allMasks.ImageFileNames)
     {
       Dictionary<Configuration.Models.Vector3, List<TileMaskData>> positions =
-        imageToPositions is not null && imageToPositions.TryGetValue(imageFileName, out var p)
-          ? p
-          : [];
+        imageToPositions is not null && imageToPositions.TryGetValue(imageFileName, out var p) ? p : [];
 
       imageFileNameToTileMaskDefinition[imageFileName] = TileMaskDefinition.Construct(
         positions.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.ToArray()));

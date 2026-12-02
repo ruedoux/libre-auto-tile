@@ -88,7 +88,7 @@ public class AutoTilerTest
   {
     // Given
     (TileMask TileMask, TileAtlas TileAtlas)[] definedPairs = [
-      (new(-1, -1, -1, -1, -1, -1, -1, -1), new(new(1, 0), "a.png"))];
+      (new(-1, -1, -1, -1, -1, -1, -1, -1), new(new(1, 0, 0), "a.png"))];
     var items = GetItemNoise(new(-1, 0), definedPairs);
 
     AutoTiler autoTiler = new(1, new Dictionary<int, TileSearcher>() { { 0, new(new(definedPairs.Select(x => x.TileMask), []), new(definedPairs)) } });
@@ -270,7 +270,7 @@ public class AutoTilerTest
   private static AutoTiler BuildAutoTilerWithMasks(TileMask[] masks, int chunkSize = 128)
   {
     (TileMask, TileAtlas)[] definedPairs = masks
-      .Select(mask => (mask, new TileAtlas(new(1, 0), "a.png")))
+      .Select(mask => (mask, new TileAtlas(new(1, 0, 0), "a.png")))
       .ToArray();
 
     return new AutoTiler(

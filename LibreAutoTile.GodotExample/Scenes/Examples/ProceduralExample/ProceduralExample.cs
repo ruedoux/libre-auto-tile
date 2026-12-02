@@ -35,6 +35,6 @@ public partial class ProceduralExample : Node2D
           positionToTileId[new(x, y)] = (int)TILES.WATER;
 
     autoTileMap.DrawTiles(
-      LAYER, positionToTileId.Select(kv => (Position: kv.Key, TileId: kv.Value)).ToArray());
+      LAYER, [.. positionToTileId.Select(kv => (Position: kv.Key, TileId: kv.Value))]);
   }
 }

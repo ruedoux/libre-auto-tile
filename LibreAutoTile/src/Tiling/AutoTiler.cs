@@ -52,6 +52,55 @@ public class AutoTiler
   public int GetLayerCount()
     => autoTilerData.LayerCount;
 
+  /// <summary>
+  /// Captures a snapshot of the placed tile IDs. See <see cref="AutoTilerState"/>.
+  /// </summary>
+  public AutoTilerState SaveState()
+  {
+    List<Dictionary<Vector2, int>> layers = [];
+    for (int layer = 0; layer < autoTilerData.LayerCount; layer++)
+      layers.Add([]);
+
+    LockAllLayers(0, () =>
+    {
+      for (int layer = 0; layer < layers.Count; layer++)
+      {
+        var layerTiles = layers[layer];
+        foreach (var position in autoTilerData.GetAllPositions(layer))
+          layerTiles[position] = autoTilerData.Get(layer, position).CentreTileId;
+      }
+    });
+
+    return AutoTilerState.Construct(layers);
+  }
+
+  /// <summary>
+  /// Replaces the current tiles with the given state and recomputes all masks and atlases.
+  /// Extra layers in the state are ignored, missing layers are left empty, and tiles whose
+  /// Id is not present in the configuration are dropped.
+  /// </summary>
+  public void LoadState(AutoTilerState state)
+  {
+    LockAllLayers(0, () =>
+    {
+      autoTilerData.Clear();
+      for (int layer = 0; layer < layerToDirtyPositions.Length; layer++)
+        layerToDirtyPositions[layer].Clear();
+
+      int layerCount = Math.Min(state.Layers.Length, autoTilerData.LayerCount);
+      for (int layer = 0; layer < layerCount; layer++)
+      {
+        var tiles = new List<(Vector2, int)>(state.Layers[layer].Count);
+        foreach (var (position, tileId) in state.Layers[layer])
+          if (tileId >= 0 && tileSearcherById.ContainsKey(tileId))
+            tiles.Add((position, tileId));
+
+        if (tiles.Count > 0)
+          PlaceTilesLocked(layer, [.. tiles]);
+      }
+    });
+  }
+
   public Vector2[] GetAllPositions(int layer)
   {
     ValidateLayer(layer);
@@ -82,25 +131,29 @@ public class AutoTiler
 
     lock (layerToLock[layer])
     {
-      HashSet<Vector2> dirtyPositions = layerToDirtyPositions[layer];
-      dirtyPositions.Clear();
-      foreach (var (position, tileId) in tileArray)
-      {
-        if (tileId < 0)
-          autoTilerData.Remove(layer, position);
-        else
-          autoTilerData.Set(layer, position, new(tileId, default, default));
-
-        dirtyPositions.Add(position);
-        for (int i = 0; i < CELL_SURROUNDING_DIRECTIONS.Length; i++)
-          dirtyPositions.Add(position + CELL_SURROUNDING_DIRECTIONS[i]);
-      }
-
-      foreach (var position in dirtyPositions)
-        RecomputeTileAt(layer, position);
-
-      return [.. dirtyPositions];
+      PlaceTilesLocked(layer, tileArray);
+      return [.. layerToDirtyPositions[layer]];
     }
+  }
+
+  private void PlaceTilesLocked(int layer, (Vector2 Position, int TileId)[] tileArray)
+  {
+    HashSet<Vector2> dirtyPositions = layerToDirtyPositions[layer];
+    dirtyPositions.Clear();
+    foreach (var (position, tileId) in tileArray)
+    {
+      if (tileId < 0)
+        autoTilerData.Remove(layer, position);
+      else
+        autoTilerData.Set(layer, position, new(tileId, default, default));
+
+      dirtyPositions.Add(position);
+      for (int i = 0; i < CELL_SURROUNDING_DIRECTIONS.Length; i++)
+        dirtyPositions.Add(position + CELL_SURROUNDING_DIRECTIONS[i]);
+    }
+
+    foreach (var position in dirtyPositions)
+      RecomputeTileAt(layer, position);
   }
 
   private void RecomputeTileAt(int layer, Vector2 position)

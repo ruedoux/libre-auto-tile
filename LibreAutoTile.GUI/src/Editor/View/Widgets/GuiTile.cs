@@ -33,14 +33,13 @@ public partial class GuiTile : PanelContainer
     var panel = this.AppendMargin().ExpandHorizontal().WithMargins(settings.UiSettings.MarginMedium);
     var hbox = panel.AppendHBox();
 
-    RemoveButton = hbox.AppendButton("x").ExpandVertical();
-    RemoveButton.Modulate = new Color(2, 0, 0, 1);
+    RemoveButton = hbox.AppendButton(" x ").Modulate(Colors.Red).ExpandVertical();
 
-    var move = hbox.AppendVBox().ExpandHorizontal().StretchRatio(0.2f);
-    MoveUpButton = move.AppendButton("↑").ExpandVertical();
-    MoveDownButton = move.AppendButton("↓").ExpandVertical();
+    var move = hbox.AppendVBox().ExpandVertical();
+    MoveUpButton = move.AppendButton(" ↑ ").ExpandVertical();
+    MoveDownButton = move.AppendButton(" ↓ ").ExpandVertical();
 
-    SelectButton = hbox.AppendButton("o").ExpandVertical();
+    SelectButton = hbox.AppendButton(" o ").ExpandVertical();
 
     var fields = hbox.AppendVBox().ExpandHorizontal();
 
@@ -85,5 +84,5 @@ public partial class GuiTile : PanelContainer
   }
 
   public void SetActive(bool active)
-    => SelectButton.Modulate = active ? new Color(0, 2, 0) : Colors.White;
+    => SelectButton.Modulate = active ? Colors.Green : Colors.White;
 }

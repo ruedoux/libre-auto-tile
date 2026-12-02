@@ -11,14 +11,14 @@ public class TileAtlasResolverTest
   public void GetTileAtlas_ShouldReturnAtlas_WhenGivenAtlasExists()
   {
     // Given
-    TileAtlas targetAtlas = new(new(0, 0), "a");
+    TileAtlas targetAtlas = new(new(0, 0, 0), "a");
     TileMask targetMask = new(topLeft: 0, top: 0);
     TileAtlasResolver tileAtlasResolver = new([
       new(targetMask, targetAtlas),
-      new(new(topLeft: 0, topRight:1), new(new(0, 1), "b")),
-      new(new(topLeft: 0, topRight:2), new(new(0, 2), "c")),
-      new(new(topLeft: 0, topRight:3), new(new(0, 3), "d")),
-      new(new(topLeft: 0, topRight:4), new(new(0, 4), "e"))]);
+      new(new(topLeft: 0, topRight:1), new(new(0, 1, 0), "b")),
+      new(new(topLeft: 0, topRight:2), new(new(0, 2, 0), "c")),
+      new(new(topLeft: 0, topRight:3), new(new(0, 3, 0), "d")),
+      new(new(topLeft: 0, topRight:4), new(new(0, 4, 0), "e"))]);
 
     // When
     var resultTileAtlas = tileAtlasResolver.GetTileAtlas(targetMask);
@@ -33,8 +33,8 @@ public class TileAtlasResolverTest
     // Given
     TileMask tileMask1 = new(topLeft: 0, topRight: 0);
     TileMask tileMask2 = new(topLeft: 1, topRight: 1);
-    TileAtlas[] tileAtlases1 = [new(new(0, 1), "b", int.MaxValue / 2), new(new(0, 2), "c", int.MaxValue)];
-    TileAtlas[] tileAtlases2 = [new(new(0, 3), "d", int.MaxValue / 2), new(new(0, 4), "e", int.MaxValue)];
+    TileAtlas[] tileAtlases1 = [new(new(0, 1, 0), "b", int.MaxValue / 2), new(new(0, 2, 0), "c", int.MaxValue)];
+    TileAtlas[] tileAtlases2 = [new(new(0, 3, 0), "d", int.MaxValue / 2), new(new(0, 4, 0), "e", int.MaxValue)];
 
     TileAtlasResolver tileAtlasResolver = new([
       new(tileMask1, tileAtlases1[0]),
@@ -56,10 +56,10 @@ public class TileAtlasResolverTest
   {
     // Given
     TileAtlasResolver tileAtlasResolver = new([
-      new(new(topLeft: 0, topRight:1), new(new(0, 1), "b")),
-      new(new(topLeft: 0, topRight:2), new(new(0, 2), "c")),
-      new(new(topLeft: 0, topRight:3), new(new(0, 3), "d")),
-      new(new(topLeft: 0, topRight:4), new(new(0, 4), "e"))]);
+      new(new(topLeft: 0, topRight:1), new(new(0, 1, 0), "b")),
+      new(new(topLeft: 0, topRight:2), new(new(0, 2, 0), "c")),
+      new(new(topLeft: 0, topRight:3), new(new(0, 3, 0), "d")),
+      new(new(topLeft: 0, topRight:4), new(new(0, 4, 0), "e"))]);
 
     // When
     var resultTileAtlas = tileAtlasResolver.GetTileAtlas(new(topLeft: 9, topRight: 9));

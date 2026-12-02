@@ -21,7 +21,7 @@ public class AutoTileConfiguration
     uint? wildcardId = null,
     TileShape tileShape = TileShape.Square)
   {
-    ImageRootPath = imageRootPath;
+    ImageRootPath = imageRootPath ?? "";
     TileSize = tileSize;
     TileDefinitions = tileDefinitions;
     WildcardId = wildcardId;
@@ -59,8 +59,11 @@ public class AutoTileConfiguration
   {
     foreach (var (tileId, tileDefinition) in TileDefinitions)
       foreach (var (imageFileName, _) in tileDefinition.ImageFileNameToTileMaskDefinition)
-        if (!File.Exists(Path.Join(ImageRootPath, imageFileName)))
-          throw new DirectoryNotFoundException($"Image does not exist: {imageFileName}");
+      {
+        var imagePath = Path.Join(ImageRootPath, imageFileName);
+        if (!File.Exists(imagePath))
+          throw new FileNotFoundException($"Image does not exist: {imagePath}");
+      }
   }
 
   public string ToJsonString()
@@ -74,7 +77,8 @@ public class AutoTileConfiguration
     if (other is null) return false;
     if (ReferenceEquals(this, other)) return true;
 
-    return TileSize == other.TileSize
+    return ImageRootPath == other.ImageRootPath
+      && TileSize == other.TileSize
       && TileShape == other.TileShape
       && WildcardId == other.WildcardId
       && TileDefinitionsEqual(TileDefinitions, other.TileDefinitions);
@@ -85,6 +89,7 @@ public class AutoTileConfiguration
   public override int GetHashCode()
   {
     var hash = new HashCode();
+    hash.Add(ImageRootPath);
     hash.Add(TileSize);
     hash.Add(TileShape);
     hash.Add(WildcardId);

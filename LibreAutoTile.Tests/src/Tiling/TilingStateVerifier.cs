@@ -52,7 +52,7 @@ public class TilingStateVerifier(AutoTiler autoTiler, AutoTileConfiguration auto
         foreach (var (mask, chance) in tileMaskAndChanceArray)
         {
           var candidateTileMask = TileMask.FromArray([.. mask]);
-          defaultTileAtlas = new(atlasPosition.ToVector2(), imageFileName, chance);
+          defaultTileAtlas = new(atlasPosition, imageFileName, chance);
 
           if (candidateTileMask == tileMask)
             matchingAtlases.Add(defaultTileAtlas);

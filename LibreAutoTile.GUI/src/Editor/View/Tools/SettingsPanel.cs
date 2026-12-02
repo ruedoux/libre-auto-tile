@@ -49,15 +49,14 @@ public partial class SettingsPanel : MarginContainer
       .AppendLineEdit().ExpandHorizontal();
 
     var projectRootRow = vbox.AppendHBox().ExpandHorizontal();
-    projectRootRow.AppendLabel("Project root").ExpandFill().FitContent().DisableAutowrap();
-    ProjectRootLineEdit = projectRootRow.AppendLineEdit().WithPlaceholder("(GUI folder)").ExpandHorizontal();
-    ProjectRootButton = projectRootRow.AppendButton("Browse").ExpandHorizontal();
+    ProjectRootButton = projectRootRow.AppendButton("Project directory").ExpandHorizontal();
+    ProjectRootLineEdit = projectRootRow.AppendLineEdit().ExpandHorizontal();
 
-    ProjectRootDialog = this.AppendFileDialog("Select Project Root Folder")
+    ProjectRootDialog = this.AppendFileDialog("Select Project Root Directory")
       .WithFileMode(FileDialog.FileModeEnum.OpenDir);
 
     ResolutionOptionButton = vbox.AppendHBox().ExpandHorizontal()
-      .AppendLabel("Resolution").ExpandFill().DisableAutowrap().Back()
+      .AppendLabel("Resolution").ExpandFill().FitContent().DisableAutowrap().Back()
       .AppendOptionButton().ExpandHorizontal();
 
     TileShapeOptionButton = vbox.AppendHBox().ExpandHorizontal()
@@ -100,7 +99,7 @@ public partial class SettingsPanel : MarginContainer
       TileShapeSelected?.Invoke(Enum.GetValues<TileShape>()[(int)index]);
     ProjectRootButton.Pressed += () =>
       ProjectRootDialog.PopupCenteredRatio(settings.UiSettings.DialogScreenRatio);
-    ProjectRootLineEdit.TextSubmitted += text => ProjectRootSelected?.Invoke(text);
+    ProjectRootLineEdit.TextChanged += text => ProjectRootSelected?.Invoke(text);
     ProjectRootDialog.DirSelected += dir => ProjectRootSelected?.Invoke(dir);
   }
 

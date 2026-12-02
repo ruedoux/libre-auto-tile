@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3 uid="uid://cyt0mfuw7rdgj"]
+
+[ext_resource type="Texture2D" uid="uid://whufp1y5pgk6" path="res://icon.svg" id="1_8t8pr"]
+[ext_resource type="Script" path="res://Scenes/Examples/TileSetExample/Player.cs" id="2_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_00oex"]
+size = Vector2(128, 128)
+
+[node name="Player" type="CharacterBody2D" unique_id=1140936596]
+script = ExtResource("2_player")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=625080552]
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("1_8t8pr")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=485358785]
+position = Vector2(64, 64)
+shape = SubResource("RectangleShape2D_00oex")

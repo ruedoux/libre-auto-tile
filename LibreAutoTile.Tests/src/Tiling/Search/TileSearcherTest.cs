@@ -15,10 +15,10 @@ public class TileSearcherTest
     TileMask tileMask111 = new(top: 1, topRight: 1, right: 1);
     TileMask tileMask012 = new(top: 0, topRight: 1, right: 2);
     TileMask tileMask333 = new(top: 3, topRight: 3, right: 3);
-    TileAtlas TileAtlas000 = new(new(0, 0), "a");
-    TileAtlas TileAtlas111 = new(new(0, 1), "b");
-    TileAtlas TileAtlas012 = new(new(0, 2), "c");
-    TileAtlas TileAtlas333 = new(new(0, 3), "d");
+    TileAtlas TileAtlas000 = new(new(0, 0, 0), "a");
+    TileAtlas TileAtlas111 = new(new(0, 1, 0), "b");
+    TileAtlas TileAtlas012 = new(new(0, 2, 0), "c");
+    TileAtlas TileAtlas333 = new(new(0, 3, 0), "d");
 
     (TileMask TileMask, TileAtlas TileAtlas)[] items = [
       new(tileMask000, TileAtlas000),

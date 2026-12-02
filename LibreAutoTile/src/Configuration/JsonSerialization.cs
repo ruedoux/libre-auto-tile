@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using LibreAutoTile.Configuration.Models;
+using LibreAutoTile.Tiling;
 
 namespace LibreAutoTile.Configuration;
 
@@ -103,6 +104,7 @@ public class TileColorConverter : JsonConverter<TileColor>
     typeof(Vector3TileMaskDataDictionaryConverter),
     typeof(TileColorConverter),
     typeof(Vector3Converter),
+    typeof(Vector2ImmutableDictionaryConverter<int>),
   ],
   DefaultIgnoreCondition = JsonIgnoreCondition.Never,
   IncludeFields = true)]
@@ -110,6 +112,7 @@ public class TileColorConverter : JsonConverter<TileColor>
 [JsonSerializable(typeof(TileDefinition))]
 [JsonSerializable(typeof(TileMaskDefinition))]
 [JsonSerializable(typeof(TileMaskData))]
+[JsonSerializable(typeof(AutoTilerState))]
 public partial class AutoTileJsonContext : JsonSerializerContext { }
 
 public static class JsonSerialization

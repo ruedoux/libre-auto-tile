@@ -58,6 +58,9 @@ public partial class Workspace : Node2D
   public void RedrawGrid(Rect2I size, Color color, int scaledTileSize)
     => GridDrawer.RedrawSquareGrid(size, color, scaledTileSize);
 
+  public void ClearGrid()
+    => GridDrawer.ClearGrid();
+
   public void RedrawTile(Vector2I snappedTilePosition, Color color, int scaledTileSize, TileShape shape)
     => GridDrawer.RedrawTile(snappedTilePosition, color, scaledTileSize, shape);
 

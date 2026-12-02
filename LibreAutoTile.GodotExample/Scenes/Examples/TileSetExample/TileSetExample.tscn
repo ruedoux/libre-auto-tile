@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cebou4i1vkt4d"]
+
+[ext_resource type="Script" uid="uid://cb7tnxqvua0p0" path="res://Scenes/Examples/TileSetExample/TileSetExample.cs" id="1_iu7lx"]
+
+[node name="TileSetExample" type="Node2D" unique_id=779592042]
+script = ExtResource("1_iu7lx")

@@ -3,16 +3,11 @@ using LibreAutoTile.GUI.Settings;
 
 namespace LibreAutoTile.GUI.Editor.View.Drawing;
 
-public partial class TileProbability : Node2D
+public partial class TileProbability(AppSettings settings) : Node2D
 {
   private readonly Dictionary<Vector2I, Label> existingLabels = [];
-  private readonly AppSettings settings;
+  private readonly AppSettings settings = settings;
   private Color fontColor = Colors.White;
-
-  public TileProbability(AppSettings settings)
-  {
-    this.settings = settings;
-  }
 
   public void UpdateFontColor(Color color)
   {

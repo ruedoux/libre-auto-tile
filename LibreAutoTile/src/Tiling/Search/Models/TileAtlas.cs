@@ -2,9 +2,9 @@ using LibreAutoTile.Configuration.Models;
 
 namespace LibreAutoTile.Tiling.Search.Models;
 
-public readonly struct TileAtlas(Vector2 position, string imageFileName, uint chance = 0)
+public readonly struct TileAtlas(Vector3 position, string imageFileName, uint chance = 0)
 {
-  public readonly Vector2 Position { get; init; } = position;
+  public readonly Vector3 Position { get; init; } = position;
   public readonly string ImageFileName { get; init; } = imageFileName;
 
   /// <summary>

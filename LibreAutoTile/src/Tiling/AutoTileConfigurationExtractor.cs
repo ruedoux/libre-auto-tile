@@ -14,10 +14,10 @@ public static class AutoTileConfigurationExtractor
       .GroupBy(td => td.Value.ConnectionGroup!.Value)
       .ToDictionary(g => g.Key, g => new HashSet<int>(g.Select(td => (int)td.Key)));
 
-  public static Dictionary<string, HashSet<Vector2>> GetImageFileNameToAtlasPositions(
+  public static Dictionary<string, HashSet<Vector3>> GetImageFileNameToAtlasPositions(
     AutoTileConfiguration autoTileConfiguration)
   {
-    Dictionary<string, HashSet<Vector2>> imageFileNamesToAtlasPositions = [];
+    Dictionary<string, HashSet<Vector3>> imageFileNamesToAtlasPositions = [];
     foreach (var (_, tileDefinition) in autoTileConfiguration.TileDefinitions)
     {
       foreach (var (imageFileName, tileMaskDefinition) in tileDefinition.ImageFileNameToTileMaskDefinition)
@@ -29,7 +29,7 @@ public static class AutoTileConfigurationExtractor
             atlasPositions = [];
             imageFileNamesToAtlasPositions[imageFileName] = atlasPositions;
           }
-          atlasPositions.Add(atlasPosition.ToVector2());
+          atlasPositions.Add(atlasPosition);
         }
       }
     }
@@ -48,7 +48,7 @@ public static class AutoTileConfigurationExtractor
         foreach (var (mask, chance) in tileMaskAndChanceArray)
         {
           TileMask tileMask = TileMask.FromArray([.. mask]);
-          TileAtlas tileAtlas = new(position.ToVector2(), imageFileName, chance);
+          TileAtlas tileAtlas = new(position, imageFileName, chance);
           items.Add(new(tileMask, tileAtlas));
         }
       }

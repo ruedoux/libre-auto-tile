@@ -15,6 +15,12 @@ public partial class GridDrawer : Node2D
     tileDrawNode = this.AppendChild(new DrawNode());
   }
 
+  public void ClearGrid()
+  {
+    gridDrawNode.Clear();
+    gridDrawNode.QueueRedraw();
+  }
+
   public void RedrawSquareGrid(Rect2I size, Color color, int tileSize)
   {
     gridDrawNode.Clear();

@@ -15,16 +15,19 @@ public class EditorRedrawer(EditorModel model, EditorView view, AppSettings sett
   public int ScaledTileSize => model.TileSize * settings.WorldSettings.ImageScaling;
 
   public void RefreshTilesView()
-    => view.ToolsPanel.TilesPanel.Render(model.Tiles.Tiles, model.Tiles.ActiveTile);
+    => view.ToolsPanel.TilesPanel.Tiles.Render(model.Tiles.Tiles, model.Tiles.ActiveTile);
 
   public void RefreshImageOptions()
-    => view.ToolsPanel.TilesPanel.RefreshImageOptions(
+    => view.ToolsPanel.TilesPanel.Images.RefreshImageOptions(
       model.BitmaskDatabase.GetAll().Keys.OrderBy(x => x), model.ImagePath);
 
   public void RedrawGrid()
   {
     if (model.ImageSize == Vector2I.Zero)
+    {
+      view.Workspace.ClearGrid();
       return;
+    }
     view.Workspace.RedrawGrid(new(Vector2I.Zero, model.ImageSize), settings.EditorSettings.GridColor, ScaledTileSize);
   }
 
@@ -111,7 +114,9 @@ public class EditorRedrawer(EditorModel model, EditorView view, AppSettings sett
         var scaledTilePosition = TileSetMath.ScaleDownTilePosition(new Vector2(x, y), ScaledTileSize);
         var bitmaskData = model.BitmaskDatabase.GetBitmaskData(model.ImagePath, scaledTilePosition);
         uint probability = bitmaskData is null ? 1 : bitmaskData.GetProbability(model.CurrentLayer);
-        view.Workspace.TileProbability.AddLabel(scaledTilePosition, probability, ScaledTileSize);
+        if (bitmaskData is not null)
+          if (!bitmaskData.IsEmpty())
+            view.Workspace.TileProbability.AddLabel(scaledTilePosition, probability, ScaledTileSize);
       }
     }
   }

@@ -20,15 +20,16 @@ public class TileController
 
     var tilesPanel = context.View.ToolsPanel.TilesPanel;
     tilesPanel.AddTileRequested += OnAddTileRequested;
-    tilesPanel.RemoveRequested += OnTileRemoveRequested;
-    tilesPanel.NameSubmitted += OnTileNameSubmitted;
-    tilesPanel.IdSubmitted += OnTileIdSubmitted;
-    tilesPanel.ConnectionGroupSubmitted += OnTileConnectionGroupSubmitted;
-    tilesPanel.SelectRequested += OnTileSelectRequested;
-    tilesPanel.MoveUpRequested += OnTileMoveUpRequested;
-    tilesPanel.MoveDownRequested += OnTileMoveDownRequested;
-    tilesPanel.ColorChanged += OnTileColorChanged;
+    tilesPanel.Tiles.RemoveRequested += OnTileRemoveRequested;
+    tilesPanel.Tiles.NameSubmitted += OnTileNameSubmitted;
+    tilesPanel.Tiles.IdSubmitted += OnTileIdSubmitted;
+    tilesPanel.Tiles.ConnectionGroupSubmitted += OnTileConnectionGroupSubmitted;
+    tilesPanel.Tiles.SelectRequested += OnTileSelectRequested;
+    tilesPanel.Tiles.MoveUpRequested += OnTileMoveUpRequested;
+    tilesPanel.Tiles.MoveDownRequested += OnTileMoveDownRequested;
+    tilesPanel.Tiles.ColorChanged += OnTileColorChanged;
     tilesPanel.WildcardIdChanged += OnWildcardIdChanged;
+    tilesPanel.ImageRootPathChanged += OnImageRootPathChanged;
   }
 
   private void OnAddTileRequested()
@@ -103,4 +104,7 @@ public class TileController
     if (int.TryParse(text, out int wildcardId) && wildcardId >= 0)
       model.WildcardId = wildcardId;
   }
+
+  private void OnImageRootPathChanged(string imageRootPath)
+    => model.ImageRootPath = imageRootPath;
 }

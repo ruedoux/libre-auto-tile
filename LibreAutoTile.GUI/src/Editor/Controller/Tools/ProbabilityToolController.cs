@@ -51,16 +51,6 @@ public class ProbabilityToolController : IToolState
   public void HandleMouseMotion(Vector2 position)
     => context.Redrawer.DrawTileHover(position);
 
-  public bool HandleMouseWheel(int delta, bool shiftPressed)
-  {
-    if (!HasSelection)
-      return false;
-
-    int step = shiftPressed ? 10 : 1;
-    AdjustSelectedProbability(delta * step);
-    return true;
-  }
-
   private void SelectProbabilityTile(Vector2I worldPosition)
   {
     var scaledTilePosition = TileSetMath.ScaleDownTilePosition(worldPosition, context.Redrawer.ScaledTileSize);

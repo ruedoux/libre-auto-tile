@@ -26,6 +26,17 @@ public class AutoTileDrawer(ITileMapDrawer tileMapDrawer, AutoTiler autoTiler)
   public TileData GetTile(int layer, Vector2 position)
     => autoTiler.GetTile(layer, position);
 
+  public AutoTilerState SaveState()
+    => autoTiler.SaveState();
+
+  public void LoadState(AutoTilerState state)
+  {
+    tileMapDrawer.Clear();
+    autoTiler.LoadState(state);
+    for (int layer = 0; layer < autoTiler.GetLayerCount(); layer++)
+      UpdateTiles(layer, autoTiler.GetAllPositions(layer));
+  }
+
   public async Task DrawTilesAsync(int layer, IEnumerable<(Vector2 Position, int TileId)> positionToTileIds)
     => await Task.Run(() => DrawTiles(layer, positionToTileIds));
 

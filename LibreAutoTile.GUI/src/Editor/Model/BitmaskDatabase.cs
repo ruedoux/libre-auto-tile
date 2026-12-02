@@ -78,6 +78,24 @@ public class BitmaskDatabase
     return true;
   }
 
+  public bool RemoveImage(string fileName)
+    => data.Remove(fileName);
+
+  public bool RenameImage(string oldFileName, string newFileName)
+  {
+    if (oldFileName == newFileName)
+      return true;
+
+    if (!data.TryGetValue(oldFileName, out var positionMap))
+      return false;
+    if (data.ContainsKey(newFileName))
+      return false;
+
+    data.Remove(oldFileName);
+    data[newFileName] = positionMap;
+    return true;
+  }
+
   public void Clear()
     => data.Clear();
 }

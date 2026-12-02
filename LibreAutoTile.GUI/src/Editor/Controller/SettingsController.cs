@@ -44,7 +44,7 @@ public class SettingsController
     var panel = view.ToolsPanel.SettingsPanel;
     panel.SetTileSizeText(model.TileSize.ToString());
     panel.SetFontSizeText(uiSettings.FontSize.ToString());
-    panel.SetProjectRootText(model.ImageRootPath);
+    panel.SetProjectRootText(model.ProjectRoot);
     panel.SetGuiColor(uiSettings.GuiColor);
     panel.SetSelectionColor(editorSettings.SelectionColor);
     panel.SetBackgroundColor(uiSettings.BackgroundColor);
@@ -53,6 +53,7 @@ public class SettingsController
     panel.SelectResolution(settings.DisplayOptions);
     panel.SelectTileShape(model.TileShape);
     view.ToolsPanel.TilesPanel.SetWildcardIdText(model.WildcardId?.ToString() ?? "");
+    view.ToolsPanel.TilesPanel.SetImageRootPathText(model.ImageRootPath);
 
     uiSettings.Refresh();
   }
@@ -119,7 +120,7 @@ public class SettingsController
 
   private void OnProjectRootChanged(string projectRoot)
   {
-    model.ImageRootPath = projectRoot;
+    model.ProjectRoot = projectRoot;
     view.ToolsPanel.SettingsPanel.SetProjectRootText(projectRoot);
   }
 

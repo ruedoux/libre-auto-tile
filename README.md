@@ -36,7 +36,7 @@ Link the `.csproj` from this repository (for the latest version).
 > Library targets:
 
 ```xml
-<TargetFramework>net9.0</TargetFramework>
+<TargetFramework>net10.0</TargetFramework>
 <LangVersion>12.0</LangVersion>
 ```
 

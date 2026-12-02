@@ -78,10 +78,10 @@ public partial class PreviewPanel : MarginContainer
       ChangeActiveTile(firstTile);
   }
 
-  public void InitializeTileMap(AutoTileConfiguration autoTileConfiguration, TileShape tileShape)
+  public void InitializeTileMap(AutoTileConfiguration autoTileConfiguration)
   {
     AutoTileMap?.QueueFree();
-    AutoTileMap = new(1, autoTileConfiguration, tileShape);
+    AutoTileMap = new(1, autoTileConfiguration);
   }
 
   private void ChangeActiveTile(PreviewTile previewTile)

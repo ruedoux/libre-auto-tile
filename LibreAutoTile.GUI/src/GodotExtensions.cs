@@ -15,6 +15,13 @@ public static class GodotExtensions
     return false;
   }
 
+  public static T AsHidden<T>(this T node) where T : Control
+  {
+    node.Hide();
+    return node;
+  }
+
+
   public static T AppendChild<T>(this Node parent, T child) where T : Node
   {
     parent.AddChild(child);
@@ -39,6 +46,19 @@ public static class GodotExtensions
     control.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
     return control;
   }
+
+  public static T Modulate<T>(this T control, Color color) where T : Control
+  {
+    control.Modulate = color;
+    return control;
+  }
+
+  public static T WithTooltipText<T>(this T control, string text) where T : Control
+  {
+    control.TooltipText = text;
+    return control;
+  }
+
 
   public static T WithDefaultTheme<T>(this T node, UiSettings settings) where T : Node
   {
@@ -217,6 +237,22 @@ public static class GodotExtensions
   {
     fileDialog.Filters = filters;
     return fileDialog;
+  }
+
+  public static ConfirmationDialog AppendConfirmationDialog(this Node parent, string title)
+  {
+    var dialog = new ConfirmationDialog
+    {
+      Title = title
+    };
+    parent.AddChild(dialog);
+    return dialog;
+  }
+
+  public static ConfirmationDialog WithDialogText(this ConfirmationDialog confirmationDialog, string text)
+  {
+    confirmationDialog.DialogText = text;
+    return confirmationDialog;
   }
 
   public static Button AppendButton(this Node parent, string text)

@@ -31,7 +31,10 @@ public class ConfigurationController
     view.Toolbar.LoadButton.Pressed += ShowLoadConfigurationDialog;
     view.Toolbar.LoadConfigurationDialog.FileSelected += LoadConfiguration;
     view.Toolbar.ClearButton.Pressed += ClearConfiguration;
-    view.ToolsPanel.TilesPanel.ImageSelected += OnImageSelected;
+    view.ToolsPanel.TilesPanel.Images.ImageSelected += OnImageSelected;
+    view.ToolsPanel.TilesPanel.Images.RemoveImageRequested += OnImageRemoveRequested;
+    view.ToolsPanel.TilesPanel.Images.RelinkImageRequested += OnRelinkImageRequested;
+    view.ToolsPanel.TilesPanel.Images.RelinkCanceled += () => redrawer.RefreshImageOptions();
   }
 
   private void ShowImageDialog()
@@ -45,8 +48,8 @@ public class ConfigurationController
 
   private void ShowDialog(FileDialog dialog)
   {
-    if (!string.IsNullOrEmpty(model.ImageRootPath))
-      dialog.CurrentDir = model.ImageRootPath;
+    if (!string.IsNullOrEmpty(model.ProjectRoot))
+      dialog.CurrentDir = model.ProjectRoot;
     dialog.PopupCenteredRatio(settings.UiSettings.DialogScreenRatio);
   }
 
@@ -59,7 +62,7 @@ public class ConfigurationController
       model.TileSize,
       model.TileShape,
       model.WildcardId,
-      model.ImageRootPath);
+      model.ProjectRoot);
     var jsonString = configuration.ToJsonString();
     File.WriteAllText(filePath, jsonString);
     logger.Log($"Saved to: {filePath}");
@@ -72,7 +75,7 @@ public class ConfigurationController
     try
     {
       autoTileConfiguration = AutoTileConfigurationConverter.LoadConfiguration(
-        filePath, model.Tiles, model.BitmaskDatabase, model.ImageRootPath);
+        filePath, model.Tiles, model.BitmaskDatabase, model.ProjectRoot);
     }
     catch (Exception ex)
     {
@@ -85,6 +88,9 @@ public class ConfigurationController
     view.ToolsPanel.SettingsPanel.SetTileSizeText(model.TileSize.ToString());
     view.ToolsPanel.SettingsPanel.SelectTileShape(model.TileShape);
 
+    model.ImageRootPath = autoTileConfiguration.ImageRootPath;
+    view.ToolsPanel.TilesPanel.SetImageRootPathText(model.ImageRootPath);
+
     model.WildcardId = (int?)autoTileConfiguration.WildcardId;
     view.ToolsPanel.TilesPanel.SetWildcardIdText(model.WildcardId?.ToString() ?? "");
 
@@ -96,15 +102,11 @@ public class ConfigurationController
     redrawer.RedrawAll();
     context.RaiseDataChanged();
 
-    string? firstImage = model.BitmaskDatabase.GetAll().Keys.FirstOrDefault();
+    string? firstImage = model.BitmaskDatabase.GetAll().Keys
+      .OrderBy(x => x)
+      .FirstOrDefault(File.Exists);
     if (firstImage is not null)
-    {
-      if (File.Exists(firstImage))
-        LoadImageFromPath(firstImage);
-      else
-        view.MessageDisplay.DisplayText(
-          $"[color=yellow]Could not find image referenced by configuration: {firstImage}[/color]");
-    }
+      LoadImageFromPath(firstImage);
 
     redrawer.RefreshImageOptions();
     logger.Log($"Loaded from: {filePath}");
@@ -158,5 +160,54 @@ public class ConfigurationController
     }
 
     LoadImageFromPath(imageName);
+  }
+
+  private void OnImageRemoveRequested(string imagePath)
+  {
+    // NOTE: Checks are defensive for possible future use.
+    // Currently the checks are not needed since only path removing an image
+    // requires the image to exist in the first place but i decided to leave it.
+    if (!model.BitmaskDatabase.RemoveImage(imagePath))
+    {
+      view.MessageDisplay.DisplayText($"[color=yellow]Image not found in configuration[/color]");
+      return;
+    }
+
+    logger.Log($"Removed image: {imagePath}");
+
+    if (model.ImagePath == imagePath)
+    {
+      string? nextImage = model.BitmaskDatabase.GetAll().Keys.FirstOrDefault();
+      if (nextImage is not null)
+      {
+        LoadImageFromPath(nextImage);
+        return;
+      }
+
+      model.ImagePath = "";
+      model.ImageSize = Vector2I.Zero;
+      view.Workspace.ClearImage();
+      redrawer.RedrawAll();
+      context.RaiseDataChanged();
+    }
+
+    redrawer.RefreshImageOptions();
+    context.RaiseDataChanged();
+    view.MessageDisplay.DisplayText($"[color=green]Removed image: {imagePath}[/color]");
+  }
+
+  private void OnRelinkImageRequested(string oldPath, string newPath)
+  {
+    if (!model.BitmaskDatabase.RenameImage(oldPath, newPath))
+    {
+      view.MessageDisplay.DisplayText(
+        $"[color=yellow]Could not relink '{Path.GetFileName(oldPath)}': target already defined[/color]");
+      return;
+    }
+
+    logger.Log($"Relinked image: {oldPath} -> {newPath}");
+
+    LoadImageFromPath(newPath);
+    view.MessageDisplay.DisplayText($"[color=green]Relinked image to: {newPath}[/color]");
   }
 }

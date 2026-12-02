@@ -44,6 +44,11 @@ public class AutoTileConfigurationTest
       AutoTileConfiguration.Construct("", 0, new() { { 0, DEFAULT_TILE_DEFINITION } }, wildcardId: 1),
       AutoTileConfiguration.Construct("", 0, new() { { 0, DEFAULT_TILE_DEFINITION } }, wildcardId: 2)
     );
+    SimpleEqualsVerifier.Verify(
+      AutoTileConfiguration.Construct("", 0, new() { { 0, DEFAULT_TILE_DEFINITION } }),
+      AutoTileConfiguration.Construct("", 0, new() { { 0, DEFAULT_TILE_DEFINITION } }),
+      AutoTileConfiguration.Construct("../resources", 0, new() { { 0, DEFAULT_TILE_DEFINITION } })
+    );
   }
 
   [TestMethod]
