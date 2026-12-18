@@ -5,13 +5,16 @@ using LibreAutoTile.Tiling;
 
 namespace LibreAutoTile.Benchmark;
 
+/// <summary>
+/// Bulk placement of a full random grid into an empty map
+/// </summary>
 [MemoryDiagnoser(displayGenColumns: false)]
 [WarmupCount(4)]
 [IterationCount(15)]
 public class AutoTilerBenchmark
 {
-  private const string AUTOTILE_EXAMPLE_PATH = "resources/configurations/ExampleConfigurationTransient.json";
-  private static readonly AutoTileConfiguration AUTO_TILE_CONFIGURATION;
+  [Params(Helper.TRANSIENT_CONFIGURATION, Helper.FOUR_TILE_CONFIGURATION)]
+  public string Configuration = null!;
 
   [Params(256, 512)]
   public int TileGridSize;
@@ -20,23 +23,17 @@ public class AutoTilerBenchmark
   private AutoTiler autoTilerNoCache = null!;
   private AutoTiler autoTilerWithCache = null!;
 
-  static AutoTilerBenchmark()
-  {
-    AUTO_TILE_CONFIGURATION = AutoTileConfiguration.LoadFromFile(
-      Path.Combine(AppContext.BaseDirectory, AUTOTILE_EXAMPLE_PATH));
-  }
-
   [GlobalSetup]
   public void GlobalSetup()
   {
-    positionsWithIds = Helper.GetRandomChunk(TileGridSize, TileGridSize, minTileId: 0, maxTileId: 2);
+    AutoTileConfiguration configuration = Helper.LoadConfiguration(Configuration);
+    positionsWithIds = Helper.GetRandomChunk(
+      TileGridSize, TileGridSize, minTileId: 0, maxTileId: configuration.TileDefinitions.Count);
 
-    // Constructed once so measured iterations reflect steady-state (warm chunk pool +
-    // grown reusable dirty-position set), not first-call setup cost.
     autoTilerNoCache = new(
-      1, AutoTileConfigurationExtractor.BuildTileIdToTileMaskSearcher(AUTO_TILE_CONFIGURATION, 0));
+      1, AutoTileConfigurationExtractor.BuildTileIdToTileMaskSearcher(configuration, 0));
     autoTilerWithCache = new(
-      1, AutoTileConfigurationExtractor.BuildTileIdToTileMaskSearcher(AUTO_TILE_CONFIGURATION, 1024));
+      1, AutoTileConfigurationExtractor.BuildTileIdToTileMaskSearcher(configuration, 1024));
   }
 
   [IterationSetup]

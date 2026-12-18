@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using LibreAutoTile.Configuration.Models;
 
-namespace LibreAutoTile.Tiling;
+namespace LibreAutoTile.Tiling.Chunks;
 
 internal class AutoTilerData
 {
@@ -14,41 +14,29 @@ internal class AutoTilerData
 
   public int LayerCount => chunks.Length;
 
-  private readonly int chunkSize;
-  private readonly int shift;
-  private readonly int mask;
-  private readonly int poolCapacity;
+  private readonly int chunkPower;
   private readonly Dictionary<long, Chunk>[] chunks;
-  private readonly Queue<TileData[]>[] pool;
+  private readonly ChunkArrayPool<TileData>[] pool;
 
   public AutoTilerData(int layerCount, int chunkSize, int chunkPoolCapacity)
   {
     if (layerCount < 1)
       throw new ArgumentOutOfRangeException(nameof(layerCount));
 
-    if (chunkSize < 1 || (chunkSize & (chunkSize - 1)) != 0)
+    if (!ChunkMath.IsPowerOfTwo(chunkSize))
       throw new ArgumentOutOfRangeException(nameof(chunkSize), "Chunk size must be a power of two and at least 1.");
 
     if (chunkPoolCapacity < 0)
       throw new ArgumentOutOfRangeException(nameof(chunkPoolCapacity), "Chunk pool capacity cannot be negative.");
 
-    this.chunkSize = chunkSize;
-    poolCapacity = chunkPoolCapacity;
-
-    int value = chunkSize;
-    while (value > 1)
-    {
-      value >>= 1;
-      shift++;
-    }
-    mask = chunkSize - 1;
+    chunkPower = ChunkMath.GetChunkPower(chunkSize);
 
     chunks = new Dictionary<long, Chunk>[layerCount];
-    pool = new Queue<TileData[]>[layerCount];
+    pool = new ChunkArrayPool<TileData>[layerCount];
     for (int i = 0; i < layerCount; i++)
     {
       chunks[i] = [];
-      pool[i] = new();
+      pool[i] = new(chunkSize * chunkSize, chunkPoolCapacity, TileData.Empty);
     }
   }
 
@@ -95,7 +83,7 @@ internal class AutoTilerData
       if (tileData.IsEmpty())
         return true;
 
-      var array = RentChunkArray(layer);
+      var array = pool[layer].Rent();
       array[GetLocalIndex(position)] = tileData;
       chunks[layer].Add(key, new Chunk(array, 1));
       return true;
@@ -113,9 +101,25 @@ internal class AutoTilerData
     {
       var array = chunk.Tiles;
       chunks[layer].Remove(key);
-      RecycleChunkArray(layer, array);
+      pool[layer].Return(array, alreadyCleared: true); // chunk is freed only once all its cells are empty
     }
 
+    return true;
+  }
+
+  /// <summary>
+  /// Sets only the centre tile id (negative removes the tile). Returns false when there is nothing to change
+  /// </summary>
+  public bool SetCentreTileId(int layer, Vector2 position, int tileId)
+  {
+    int currentTileId = Get(layer, position).CentreTileId;
+    if (tileId < 0)
+      return currentTileId >= 0 && Remove(layer, position);
+
+    if (currentTileId == tileId)
+      return false;
+
+    Set(layer, position, new(tileId, default, default));
     return true;
   }
 
@@ -136,7 +140,7 @@ internal class AutoTilerData
     {
       var array = chunk.Tiles;
       chunks[layer].Remove(key);
-      RecycleChunkArray(layer, array);
+      pool[layer].Return(array, alreadyCleared: true); // chunk is freed only once all its cells are empty
     }
 
     return true;
@@ -147,10 +151,7 @@ internal class AutoTilerData
     for (int layer = 0; layer < chunks.Length; layer++)
     {
       foreach (var chunk in chunks[layer].Values)
-      {
-        Array.Fill(chunk.Tiles, TileData.Empty);
-        RecycleChunkArray(layer, chunk.Tiles);
-      }
+        pool[layer].Return(chunk.Tiles);
       chunks[layer].Clear();
     }
   }
@@ -160,49 +161,18 @@ internal class AutoTilerData
     List<Vector2> positions = [];
     foreach (var (key, chunk) in chunks[layer])
     {
-      int chunkX = (int)key;
-      int chunkY = (int)(key >> 32);
-      for (int i = 0; i < chunk.Tiles.Length; i++)
+      for (int localIndex = 0; localIndex < chunk.Tiles.Length; localIndex++)
       {
-        if (chunk.Tiles[i].IsEmpty())
-          continue;
-
-        int localX = i & mask;
-        int localY = i >> shift;
-        positions.Add(new Vector2((chunkX << shift) + localX, (chunkY << shift) + localY));
+        if (!chunk.Tiles[localIndex].IsEmpty())
+          positions.Add(ChunkMath.ToWorldPosition(key, localIndex, chunkPower));
       }
     }
     return [.. positions];
   }
 
   private long GetKey(Vector2 position)
-  {
-    int chunkX = position.X >> shift;
-    int chunkY = position.Y >> shift;
-    return ((long)(uint)chunkY << 32) | (uint)chunkX;
-  }
+    => ChunkMath.GetChunkKey(position, chunkPower);
 
   private int GetLocalIndex(Vector2 position)
-    => ((position.Y & mask) * chunkSize) + (position.X & mask);
-
-  private TileData[] RentChunkArray(int layer)
-  {
-    if (pool[layer].Count > 0)
-      return pool[layer].Dequeue();
-
-    var array = new TileData[chunkSize * chunkSize];
-    Array.Fill(array, TileData.Empty);
-    return array;
-  }
-
-  private void RecycleChunkArray(int layer, TileData[] array)
-  {
-    if (poolCapacity == 0)
-      return;
-
-    if (pool[layer].Count >= poolCapacity)
-      pool[layer].Dequeue();
-
-    pool[layer].Enqueue(array);
-  }
+    => ChunkMath.GetLocalIndex(position, chunkPower);
 }

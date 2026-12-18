@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using LibreAutoTile.Configuration.Models;
+using LibreAutoTile.Tiling.Chunks;
 using LibreAutoTile.Tiling.Search;
 using LibreAutoTile.Tiling.Search.Models;
 
@@ -17,13 +18,13 @@ public class AutoTiler
   private readonly AutoTilerData autoTilerData;
 
   private readonly object[] layerToLock;
-  private readonly HashSet<Vector2>[] layerToDirtyPositions;
+  private readonly DirtyPositionTracker[] layerToDirtyPositions;
 
   /// <summary>
   /// chunkSize must be a power of two and controls the size of each dynamically allocated chunk.
   /// chunkPoolCapacity controls how many freed chunk arrays are kept for reuse (0 disables pooling).
-  /// Memory note: a chunk holds chunkSize² × ~64 B. At the default 128² that is ~1 MB/chunk,
-  /// so a pool of 64 retains up to ~64 MB of chunk arrays in steady state.
+  /// Memory note: a chunk holds chunkSize^2 × ~64 B. At the default 128^2 that is ~1 MB/chunk,
+  /// so a pool of 64 retains up to ~64 MB of chunk arrays in steady state
   /// </summary>
   public AutoTiler(
     int layerCount,
@@ -38,11 +39,11 @@ public class AutoTiler
 
     tileSearcherById = tileIdToTileMaskSearcher.ToFrozenDictionary();
     layerToLock = new object[layerCount];
-    layerToDirtyPositions = new HashSet<Vector2>[layerCount];
+    layerToDirtyPositions = new DirtyPositionTracker[layerCount];
     for (int i = 0; i < layerCount; i++)
     {
       layerToLock[i] = new object();
-      layerToDirtyPositions[i] = new(Vector2FastComparer.INSTANCE);
+      layerToDirtyPositions[i] = new(chunkSize);
     }
   }
 
@@ -85,7 +86,7 @@ public class AutoTiler
     {
       autoTilerData.Clear();
       for (int layer = 0; layer < layerToDirtyPositions.Length; layer++)
-        layerToDirtyPositions[layer].Clear();
+        layerToDirtyPositions[layer].Reset();
 
       int layerCount = Math.Min(state.Layers.Length, autoTilerData.LayerCount);
       for (int layer = 0; layer < layerCount; layer++)
@@ -131,29 +132,21 @@ public class AutoTiler
 
     lock (layerToLock[layer])
     {
-      PlaceTilesLocked(layer, tileArray);
-      return [.. layerToDirtyPositions[layer]];
+      return PlaceTilesLocked(layer, tileArray);
     }
   }
 
-  private void PlaceTilesLocked(int layer, (Vector2 Position, int TileId)[] tileArray)
+  private Vector2[] PlaceTilesLocked(int layer, (Vector2 Position, int TileId)[] tileArray)
   {
-    HashSet<Vector2> dirtyPositions = layerToDirtyPositions[layer];
-    dirtyPositions.Clear();
+    DirtyPositionTracker dirtyPositions = layerToDirtyPositions[layer];
     foreach (var (position, tileId) in tileArray)
-    {
-      if (tileId < 0)
-        autoTilerData.Remove(layer, position);
-      else
-        autoTilerData.Set(layer, position, new(tileId, default, default));
+      if (autoTilerData.SetCentreTileId(layer, position, tileId))
+        dirtyPositions.MarkWithSurrounding(position);
 
-      dirtyPositions.Add(position);
-      for (int i = 0; i < CELL_SURROUNDING_DIRECTIONS.Length; i++)
-        dirtyPositions.Add(position + CELL_SURROUNDING_DIRECTIONS[i]);
-    }
-
-    foreach (var position in dirtyPositions)
+    Vector2[] positions = dirtyPositions.DrainToArray();
+    foreach (var position in positions)
       RecomputeTileAt(layer, position);
+    return positions;
   }
 
   private void RecomputeTileAt(int layer, Vector2 position)

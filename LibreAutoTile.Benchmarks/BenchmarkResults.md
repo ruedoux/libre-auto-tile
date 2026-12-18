@@ -1,128 +1,60 @@
-## LibreAutoTile.Benchmark.AutoTilerBenchmark-20261117-202358
+## LibreAutoTile.Benchmark.AutoTilerChunkBenchmark-20261218-194123
 
 ```
 
-BenchmarkDotNet v0.15.8, Linux Arch Linux
+BenchmarkDotNet v0.15.8, Linux Debian GNU/Linux 12 (bookworm)
 AMD Ryzen 7 7800X3D 2.98GHz, 1 CPU, 16 logical and 8 physical cores
-.NET SDK 10.0.114
-  [Host]   : .NET 9.0.22 (9.0.22, 9.0.2226.52218), X64 RyuJIT x86-64-v4
-  ShortRun : .NET 9.0.22 (9.0.22, 9.0.2226.52218), X64 RyuJIT x86-64-v4
+.NET SDK 10.0.405
+  [Host]   : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  ShortRun : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
 
 Job=ShortRun  InvocationCount=1  IterationCount=15  
 LaunchCount=1  UnrollFactor=1  WarmupCount=4  
 
 ```
-| Method               | TileGridSize | Mean      | Allocated  |
-|--------------------- |------------- |----------:|-----------:|
-| **PlaceTiles_NoCache**   | **256**          |  **25.31 ms** |  **520.08 KB** |
-| PlaceTiles_WithCache | 256          |  14.67 ms |  520.08 KB |
-| **PlaceTiles_NoCache**   | **512**          | **101.39 ms** | **2064.08 KB** |
-| PlaceTiles_WithCache | 512          |  60.07 ms | 2064.08 KB |
+| Method     | TileGridSize | StorageChunkSize | ChunkPoolCapacity | Mean     | Median   | Allocated   |
+|----------- |------------- |----------------- |------------------ |---------:|---------:|------------:|
+| **PlaceTiles** | **256**          | **32**               | **0**                 | **13.50 ms** | **13.59 ms** |   **4622.9 KB** |
+| **PlaceTiles** | **256**          | **32**               | **64**                | **13.22 ms** | **10.49 ms** |    **525.4 KB** |
+| **PlaceTiles** | **256**          | **64**               | **0**                 | **19.52 ms** | **11.74 ms** |  **4618.02 KB** |
+| **PlaceTiles** | **256**          | **64**               | **64**                | **18.71 ms** | **10.43 ms** |   **520.05 KB** |
+| **PlaceTiles** | **256**          | **128**              | **0**                 | **12.04 ms** | **11.18 ms** |  **4617.77 KB** |
+| **PlaceTiles** | **256**          | **128**              | **64**                | **12.14 ms** | **10.01 ms** |   **520.05 KB** |
+| **PlaceTiles** | **512**          | **32**               | **0**                 | **48.08 ms** | **47.03 ms** | **18492.65 KB** |
+| **PlaceTiles** | **512**          | **32**               | **64**                | **47.84 ms** | **46.84 ms** | **14395.15 KB** |
+| **PlaceTiles** | **512**          | **64**               | **0**                 | **47.24 ms** | **46.48 ms** | **18469.92 KB** |
+| **PlaceTiles** | **512**          | **64**               | **64**                | **43.13 ms** | **43.11 ms** |   **2082.9 KB** |
+| **PlaceTiles** | **512**          | **128**              | **0**                 | **45.37 ms** | **45.52 ms** | **18450.05 KB** |
+| **PlaceTiles** | **512**          | **128**              | **64**                | **40.27 ms** | **40.24 ms** |  **2064.05 KB** |
 
 
-## LibreAutoTile.Benchmark.AutoTilerChunkBenchmark-20261117-202405
+## LibreAutoTile.Benchmark.AutoTilerIncrementalBenchmark-20261218-194137
 
 ```
 
-BenchmarkDotNet v0.15.8, Linux Arch Linux
+BenchmarkDotNet v0.15.8, Linux Debian GNU/Linux 12 (bookworm)
 AMD Ryzen 7 7800X3D 2.98GHz, 1 CPU, 16 logical and 8 physical cores
-.NET SDK 10.0.114
-  [Host]   : .NET 9.0.22 (9.0.22, 9.0.2226.52218), X64 RyuJIT x86-64-v4
-  ShortRun : .NET 9.0.22 (9.0.22, 9.0.2226.52218), X64 RyuJIT x86-64-v4
-
-Job=ShortRun  InvocationCount=1  IterationCount=15  
-LaunchCount=1  UnrollFactor=1  WarmupCount=4  
-
-```
-| Method     | TileGridSize | StorageChunkSize | ChunkPoolCapacity | Mean     | Allocated   |
-|----------- |------------- |----------------- |------------------ |---------:|------------:|
-| **PlaceTiles** | **256**          | **32**               | **0**                 | **15.71 ms** |  **4617.58 KB** |
-| **PlaceTiles** | **256**          | **32**               | **64**                | **14.72 ms** |   **520.08 KB** |
-| **PlaceTiles** | **256**          | **64**               | **0**                 | **15.88 ms** |  **4616.45 KB** |
-| **PlaceTiles** | **256**          | **64**               | **64**                | **15.30 ms** |   **520.08 KB** |
-| **PlaceTiles** | **256**          | **128**              | **0**                 | **15.82 ms** |  **4616.17 KB** |
-| **PlaceTiles** | **256**          | **128**              | **64**                | **14.25 ms** |   **520.08 KB** |
-| **PlaceTiles** | **512**          | **32**               | **0**                 | **65.30 ms** | **18454.08 KB** |
-| **PlaceTiles** | **512**          | **32**               | **64**                | **66.18 ms** | **14356.58 KB** |
-| **PlaceTiles** | **512**          | **64**               | **0**                 | **65.05 ms** | **18449.58 KB** |
-| **PlaceTiles** | **512**          | **64**               | **64**                | **60.22 ms** |  **2064.08 KB** |
-| **PlaceTiles** | **512**          | **128**              | **0**                 | **61.82 ms** | **18448.45 KB** |
-| **PlaceTiles** | **512**          | **128**              | **64**                | **60.95 ms** |  **2064.08 KB** |
-
-
-## LibreAutoTile.Benchmark.AutoTilerConcurrentBenchmark-20261117-202423
-
-```
-
-BenchmarkDotNet v0.15.8, Linux Arch Linux
-AMD Ryzen 7 7800X3D 2.98GHz, 1 CPU, 16 logical and 8 physical cores
-.NET SDK 10.0.114
-  [Host]   : .NET 9.0.22 (9.0.22, 9.0.2226.52218), X64 RyuJIT x86-64-v4
-  ShortRun : .NET 9.0.22 (9.0.22, 9.0.2226.52218), X64 RyuJIT x86-64-v4
-
-Job=ShortRun  InvocationCount=1  IterationCount=15  
-LaunchCount=1  UnrollFactor=1  WarmupCount=4  
-
-```
-| Method                                | LayerCount | TileGridSize | Mean      | Allocated |
-|-------------------------------------- |----------- |------------- |----------:|----------:|
-| **PlaceTiles_DifferentLayers_Sequential** | **4**          | **256**          | **104.24 ms** |   **2.03 MB** |
-| PlaceTiles_DifferentLayers_Parallel   | 4          | 256          |  42.16 ms |   2.03 MB |
-| **PlaceTiles_DifferentLayers_Sequential** | **8**          | **256**          | **206.38 ms** |   **4.06 MB** |
-| PlaceTiles_DifferentLayers_Parallel   | 8          | 256          |  64.47 ms |   4.07 MB |
-
-
-## LibreAutoTile.Benchmark.TileMaskSearcherBenchmark-20261117-202436
-
-```
-
-BenchmarkDotNet v0.15.8, Linux Arch Linux
-AMD Ryzen 7 7800X3D 2.98GHz, 1 CPU, 16 logical and 8 physical cores
-.NET SDK 10.0.114
-  [Host]   : .NET 9.0.22 (9.0.22, 9.0.2226.52218), X64 RyuJIT x86-64-v4
-  ShortRun : .NET 9.0.22 (9.0.22, 9.0.2226.52218), X64 RyuJIT x86-64-v4
-
-Job=ShortRun  InvocationCount=1  IterationCount=3  
-LaunchCount=1  UnrollFactor=1  WarmupCount=3  
-
-```
-| Method                               | TileMaskCount | LookupCount | Mean      | Allocated |
-|------------------------------------- |-------------- |------------ |----------:|----------:|
-| **FindBestMatch_ExactMaskFastPath**      | **1000**          | **1000**        | **0.0734 ms** |         **-** |
-| FindBestMatch_SearchMiss             | 1000          | 1000        | 0.5700 ms |    8136 B |
-| FindBestMatch_RepeatedMiss_WithCache | 1000          | 1000        | 0.1191 ms |    8136 B |
-| FindBestMatch_RepeatedMiss_NoCache   | 1000          | 1000        | 0.5664 ms |    8136 B |
-| FindBestMatch_UniqueMisses_WithCache | 1000          | 1000        | 0.0748 ms |         - |
-| FindBestMatch_UniqueMisses_NoCache   | 1000          | 1000        | 0.0719 ms |         - |
-| **FindBestMatch_ExactMaskFastPath**      | **10000**         | **1000**        | **0.0703 ms** |         **-** |
-| FindBestMatch_SearchMiss             | 10000         | 1000        | 1.4735 ms |   80136 B |
-| FindBestMatch_RepeatedMiss_WithCache | 10000         | 1000        | 0.1194 ms |   80136 B |
-| FindBestMatch_RepeatedMiss_NoCache   | 10000         | 1000        | 1.4923 ms |   80136 B |
-| FindBestMatch_UniqueMisses_WithCache | 10000         | 1000        | 0.0915 ms |         - |
-| FindBestMatch_UniqueMisses_NoCache   | 10000         | 1000        | 0.1024 ms |         - |
-
-
-## LibreAutoTile.Benchmark.TileMaskSearcherConcurrentBenchmark-20261117-202440
-
-```
-
-BenchmarkDotNet v0.15.8, Linux Arch Linux
-AMD Ryzen 7 7800X3D 2.98GHz, 1 CPU, 16 logical and 8 physical cores
-.NET SDK 10.0.114
-  [Host]   : .NET 9.0.22 (9.0.22, 9.0.2226.52218), X64 RyuJIT x86-64-v4
-  ShortRun : .NET 9.0.22 (9.0.22, 9.0.2226.52218), X64 RyuJIT x86-64-v4
+.NET SDK 10.0.405
+  [Host]   : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  ShortRun : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
 
 Job=ShortRun  IterationCount=3  LaunchCount=1  
 WarmupCount=3  
 
 ```
-| Method                   | TileMaskCount | WorkerCount | LookupCount | Mean      | Allocated |
-|------------------------- |-------------- |------------ |------------ |----------:|----------:|
-| **FindBestMatch_Sequential** | **1000**          | **2**           | **1000**        | **0.0073 ms** |         **-** |
-| FindBestMatch_Parallel   | 1000          | 2           | 1000        | 0.0051 ms |    2144 B |
-| **FindBestMatch_Sequential** | **1000**          | **4**           | **1000**        | **0.0072 ms** |         **-** |
-| FindBestMatch_Parallel   | 1000          | 4           | 1000        | 0.0047 ms |    2665 B |
-| **FindBestMatch_Sequential** | **1000**          | **8**           | **1000**        | **0.0072 ms** |         **-** |
-| FindBestMatch_Parallel   | 1000          | 8           | 1000        | 0.0044 ms |    3300 B |
+| Method       | Configuration        | BrushSide | EraseRatio | Mean      | Allocated |
+|------------- |--------------------- |---------- |----------- |----------:|----------:|
+| **PaintStrokes** | **Examp(...).json [25]** | **1**         | **0**          | **0.0049 ms** |      **96 B** |
+| **PaintStrokes** | **Examp(...).json [25]** | **1**         | **0.5**        | **0.0047 ms** |      **96 B** |
+| **PaintStrokes** | **Examp(...).json [25]** | **4**         | **0**          | **0.0147 ms** |     **309 B** |
+| **PaintStrokes** | **Examp(...).json [25]** | **4**         | **0.5**        | **0.0141 ms** |     **310 B** |
+| **PaintStrokes** | **Examp(...).json [25]** | **8**         | **0**          | **0.0274 ms** |     **793 B** |
+| **PaintStrokes** | **Examp(...).json [25]** | **8**         | **0.5**        | **0.0261 ms** |     **795 B** |
+| **PaintStrokes** | **Examp(...).json [34]** | **1**         | **0**          | **0.0013 ms** |      **96 B** |
+| **PaintStrokes** | **Examp(...).json [34]** | **1**         | **0.5**        | **0.0016 ms** |      **96 B** |
+| **PaintStrokes** | **Examp(...).json [34]** | **4**         | **0**          | **0.0049 ms** |     **307 B** |
+| **PaintStrokes** | **Examp(...).json [34]** | **4**         | **0.5**        | **0.0053 ms** |     **308 B** |
+| **PaintStrokes** | **Examp(...).json [34]** | **8**         | **0**          | **0.0127 ms** |     **761 B** |
+| **PaintStrokes** | **Examp(...).json [34]** | **8**         | **0.5**        | **0.0124 ms** |     **783 B** |
 
 
