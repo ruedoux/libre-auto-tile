@@ -10,7 +10,7 @@ namespace LibreAutoTile.GodotBindings;
 /// that are not safe to build from a background thread.
 /// Throws <see cref="InvalidOperationException"/> when not called on the main thread.
 /// </summary>
-public class AutoTileMap : Node2D
+public partial class AutoTileMap : Node2D
 {
   private readonly TileMapLayer[] tileMapLayers;
   private readonly AutoTileDrawer autoTileDrawer;

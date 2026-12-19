@@ -79,7 +79,7 @@ With JIT the first large draws run before .NET optimizes the code, so they are s
 
 ## Contributions
 
-Anyone is free to contribute. Before creating a large component, please open an issue to ensure it aligns with the project's direction.
+Before creating a large component, please open an issue to ensure it aligns with the project's direction.
 
 ## Additional Mentions
 
