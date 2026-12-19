@@ -13,7 +13,7 @@ public class UiSettings
     new(1280, 720),
     new(640, 360),
   ];
-  private static readonly Font FONT = ResourceLoader.Load<FontFile>("res://resources/SpaceMono-Regular.ttf");
+  public readonly string FontPath;
 
   public int FontSize = 32;
   public float DialogScreenRatio = 0.7f;
@@ -35,8 +35,9 @@ public class UiSettings
   private StyleDefinition[] styles = [];
   private (string ControlType, string Name, int Value)[] constants = [];
 
-  public UiSettings()
+  public UiSettings(string fontPath)
   {
+    FontPath = fontPath;
     Theme = CreateTheme();
     Refresh();
   }
@@ -56,7 +57,7 @@ public class UiSettings
 
     var theme = new Theme
     {
-      DefaultFont = FONT,
+      DefaultFont = ResourceLoader.Load<FontFile>(FontPath),
       DefaultFontSize = FontSize
     };
     foreach (var style in styles)

@@ -2,9 +2,9 @@ using LibreAutoTile.GUI.Editor.Model;
 
 namespace LibreAutoTile.GUI.Settings;
 
-public class AppSettings
+public class AppSettings(string fontPath = "res://resources/SpaceMono-Regular.ttf")
 {
-  public readonly UiSettings UiSettings = new();
+  public readonly UiSettings UiSettings = new(fontPath);
   public readonly EditorSettings EditorSettings = new();
   public readonly CameraSettings CameraSettings = new();
   public readonly WorldSettings WorldSettings = new();

@@ -12,11 +12,12 @@ public partial class EditorScene : Control
   private readonly EditorView view;
   private readonly GuiLogger logger;
 
-  public EditorScene()
+  public EditorScene() : this(new AppSettings()) { }
+
+  public EditorScene(AppSettings settings)
   {
-    var settings = new AppSettings();
     if (OS.IsDebugBuild())
-      settings.LogFilePath = "./guilog.txt";
+      settings.LogFilePath = Path.Combine(Path.GetTempPath(), "libre-auto-tile-guilog.txt");
 
     var windowSize = DisplayServer.WindowGetSize();
     settings.DisplayOptions = DisplayOptions.CreateDefault(windowSize.X, windowSize.Y);
