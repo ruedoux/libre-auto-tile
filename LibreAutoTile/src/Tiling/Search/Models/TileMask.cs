@@ -146,8 +146,19 @@ public readonly struct TileMask : IEquatable<TileMask>
   public readonly int[] ToArray()
     => [TopLeft, Top, TopRight, Right, BottomRight, Bottom, BottomLeft, Left];
 
+  // Multiply xor over the fields packed into 4 longs, much cheaper than HashCode.Combine.
   public override readonly int GetHashCode()
-    => HashCode.Combine(TopLeft, Top, TopRight, Right, BottomRight, Bottom, BottomLeft, Left);
+  {
+    const ulong MULTIPLIER = 0x9E3779B97F4A7C15UL;
+    ulong hash = Pack(TopLeft, Top) * MULTIPLIER;
+    hash = (hash ^ Pack(TopRight, Right)) * MULTIPLIER;
+    hash = (hash ^ Pack(BottomRight, Bottom)) * MULTIPLIER;
+    hash = (hash ^ Pack(BottomLeft, Left)) * MULTIPLIER;
+    return (int)(hash ^ (hash >> 32));
+  }
+
+  private static ulong Pack(int high, int low)
+    => ((ulong)(uint)high << 32) | (uint)low;
 
   public readonly bool Equals(TileMask other)
     => TopLeft == other.TopLeft &&

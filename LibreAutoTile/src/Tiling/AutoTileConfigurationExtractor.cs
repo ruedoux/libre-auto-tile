@@ -37,13 +37,19 @@ public static class AutoTileConfigurationExtractor
     return imageFileNamesToAtlasPositions;
   }
 
-  public static (TileMask TileMask, TileAtlas TileAtlas)[] GetItems(
+  public static (TileMask TileMask, TileAtlas TileAtlas)[] GetSortedItems(
     TileDefinition tileDefinition)
   {
     List<(TileMask TileMask, TileAtlas TileAtlas)> items = [];
-    foreach (var (imageFileName, tileMaskDefinition) in tileDefinition.ImageFileNameToTileMaskDefinition)
+    var imageFileNamesInOrder = tileDefinition.ImageFileNameToTileMaskDefinition
+      .OrderBy(static entry => entry.Key, StringComparer.Ordinal);
+    foreach (var (imageFileName, tileMaskDefinition) in imageFileNamesInOrder)
     {
-      foreach (var (position, tileMaskAndChanceArray) in tileMaskDefinition.AtlasPositionToTileMaskAndChance)
+      var atlasPositionsInOrder = tileMaskDefinition.AtlasPositionToTileMaskAndChance
+        .OrderBy(static entry => entry.Key.Y)
+        .ThenBy(static entry => entry.Key.X)
+        .ThenBy(static entry => entry.Key.Z);
+      foreach (var (position, tileMaskAndChanceArray) in atlasPositionsInOrder)
       {
         foreach (var (mask, chance) in tileMaskAndChanceArray)
         {
@@ -64,7 +70,7 @@ public static class AutoTileConfigurationExtractor
     Dictionary<int, TileSearcher> tileIdToTileSearcher = [];
     foreach (var (tileId, tileDefinition) in autoTileConfiguration.TileDefinitions)
     {
-      var items = GetItems(tileDefinition);
+      var items = GetSortedItems(tileDefinition);
 
       HashSet<int>? connectionGroupArray = null;
       if (tileDefinition.ConnectionGroup is not null)

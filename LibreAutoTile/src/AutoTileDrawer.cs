@@ -34,7 +34,7 @@ public class AutoTileDrawer(ITileMapDrawer tileMapDrawer, AutoTiler autoTiler)
     tileMapDrawer.Clear();
     autoTiler.LoadState(state);
     for (int layer = 0; layer < autoTiler.GetLayerCount(); layer++)
-      UpdateTiles(layer, autoTiler.GetAllPositions(layer));
+      tileMapDrawer.DrawTiles(layer, autoTiler.GetTiles(layer, autoTiler.GetAllPositions(layer)));
   }
 
   public async Task DrawTilesAsync(int layer, IEnumerable<(Vector2 Position, int TileId)> positionToTileIds)
@@ -42,17 +42,7 @@ public class AutoTileDrawer(ITileMapDrawer tileMapDrawer, AutoTiler autoTiler)
 
   public void DrawTiles(int layer, IEnumerable<(Vector2 Position, int TileId)> positionToTileIds)
   {
-    var tiles = positionToTileIds as (Vector2 Position, int TileId)[] ?? [.. positionToTileIds];
-    var positions = autoTiler.PlaceTiles(layer, tiles);
-    UpdateTiles(layer, positions);
-  }
-
-  private void UpdateTiles(int tileLayer, IEnumerable<Vector2> positions)
-  {
-    List<(Vector2, TileData)> tileLayerToData = [];
-    foreach (var position in positions)
-      tileLayerToData.Add(new(position, autoTiler.GetTile(tileLayer, position)));
-
-    tileMapDrawer.DrawTiles(tileLayer, tileLayerToData);
+    var affectedPositions = autoTiler.PlaceTiles(layer, positionToTileIds);
+    tileMapDrawer.DrawTiles(layer, autoTiler.GetTiles(layer, affectedPositions));
   }
 }

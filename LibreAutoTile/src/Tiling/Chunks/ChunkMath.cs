@@ -4,11 +4,8 @@ using BitOperations = System.Numerics.BitOperations;
 namespace LibreAutoTile.Tiling.Chunks;
 
 /// <summary>
-/// Conversions between world positions, chunk keys and indexes inside a chunk.
-/// Chunk size must be a power of two: dividing by it is then a right shift by
-/// chunkPower  log2(chunkSize)) and the remainder is a bitwise AND with
-/// chunkSize - 1. Unlike / and %, both stay correct for negative
-/// coordinates (-1 maps to the last cell of chunk -1, not to chunk 0)
+/// Chunk coordinate math. Chunk size is a power of two, so / and % become shift and mask,
+/// which also floor correctly for negative coordinates.
 /// </summary>
 internal static class ChunkMath
 {

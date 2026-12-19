@@ -13,19 +13,19 @@ public class TileMaskSearcher
 {
   public const int DEFAULT_WILDCARD_ID = -2;
 
-  private readonly FrozenSet<TileMask> existingMasks;
+  private readonly FrozenDictionary<TileMask, int> itemIndexByMask;
   private readonly ImmutableArray<TileMask> items;
   private readonly IndexSearcher indexSearcher;
-  private readonly TileMaskCache? cache;
+  private readonly TileMaskCache<int>? cache;
 
   public TileMaskSearcher(
     IEnumerable<TileMask> tileMasks,
     HashSet<int>? connectionGroupTileIds = null,
     uint? wildcardId = null,
-    int cacheSize = 1024)
+    int cacheSize = 4096)
   {
     items = [.. tileMasks.Distinct()];
-    existingMasks = items.ToFrozenSet();
+    itemIndexByMask = items.Select(static (mask, index) => KeyValuePair.Create(mask, index)).ToFrozenDictionary();
     indexSearcher = new(
       items.Length,
       [.. BuildTileIdToItemIndexes(connectionGroupTileIds ?? []).Select(static d => d.ToFrozenDictionary())],
@@ -42,17 +42,29 @@ public class TileMaskSearcher
   /// </summary>
   public TileMask FindBestMatch(TileMask target)
   {
-    if (existingMasks.Contains(target))
-      return target;
+    int index = FindBestMatchIndex(target);
+    return index >= 0 ? items[index] : new();
+  }
 
-    if (cache?.TryGet(target, out var cached) == true)
-      return cached;
+  internal int ItemCount => items.Length;
+
+  internal TileMask GetItem(int index) => items[index];
+
+  /// <summary>Index of the best matching item, -1 when there are no items</summary>
+  internal int FindBestMatchIndex(TileMask target)
+  {
+    if (itemIndexByMask.TryGetValue(target, out int exactIndex))
+      return exactIndex;
+
+    if (cache?.TryGet(target, out int cachedIndex) == true)
+      return cachedIndex;
 
     int bestIndex = indexSearcher.Search(target);
-    var result = bestIndex >= 0 ? items[bestIndex] : items.Length > 0 ? items[0] : new();
+    if (bestIndex < 0 && items.Length > 0)
+      bestIndex = 0;
 
-    cache?.Set(target, result);
-    return result;
+    cache?.Set(target, bestIndex);
+    return bestIndex;
   }
 
   private Dictionary<int, ImmutableArray<int>>[] BuildTileIdToItemIndexes(HashSet<int> connectionGroupTileIds)

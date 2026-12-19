@@ -56,7 +56,7 @@ Currently, only Godot engine bindings are supported. Contributions for other gam
 
 Example usage in a live project [here](LibreAutoTile.GodotExample/Scenes/Examples).
 
-Library bindings draw terrains [50x](LibreAutoTile.GodotExample/Scenes/Comparasion) faster than the Godot terrain implementation (relative, might vary).
+Library bindings draw terrains [60x](LibreAutoTile.GodotExample/Scenes/Comparasion) faster than the Godot terrain implementation (relative, might vary).
 
 ## Contributions
 

@@ -5,7 +5,15 @@ namespace LibreAutoTile.Tiling.Search.Models;
 public readonly struct TileAtlas(Vector3 position, string imageFileName, uint chance = 0)
 {
   public readonly Vector3 Position { get; init; } = position;
-  public readonly string ImageFileName { get; init; } = imageFileName;
+
+  /// <summary>Static id of <see cref="ImageFileName"/>; equal names share an id.</summary>
+  public readonly int ImageFileId { get; private init; } = ImageFileNames.GetId(imageFileName);
+
+  public readonly string ImageFileName
+  {
+    get => ImageFileNames.GetName(ImageFileId)!;
+    init => ImageFileId = ImageFileNames.GetId(value);
+  }
 
   /// <summary>
   /// Chance for this TileAtlas to appear if there are more than one.
@@ -15,14 +23,14 @@ public readonly struct TileAtlas(Vector3 position, string imageFileName, uint ch
 
   public bool Equals(TileAtlas other)
     => Position.Equals(other.Position)
-      && string.Equals(ImageFileName, other.ImageFileName, StringComparison.Ordinal)
+      && ImageFileId == other.ImageFileId
       && Chance == other.Chance;
 
   public override bool Equals(object? obj)
       => obj is TileAtlas other && Equals(other);
 
   public override int GetHashCode()
-      => HashCode.Combine(Position, ImageFileName, Chance);
+      => HashCode.Combine(Position, ImageFileId, Chance);
 
   public override string ToString() => $"({Position}, {ImageFileName}, {Chance})";
 

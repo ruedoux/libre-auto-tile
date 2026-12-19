@@ -9,7 +9,7 @@ namespace LibreAutoTile.Tiling.Search;
 /// </summary>
 public class TileAtlasResolver
 {
-  private readonly FrozenDictionary<TileMask, (int Offset, int Count, ulong TotalChance)> indexMap;
+  private readonly FrozenDictionary<TileMask, AtlasRange> indexMap;
   private readonly TileAtlas[] atlasArray;
 
   public TileAtlasResolver(IEnumerable<(TileMask TileMask, TileAtlas TileAtlas)> items)
@@ -27,7 +27,7 @@ public class TileAtlasResolver
     }
 
     var atlasList = new List<TileAtlas>();
-    var mapBuilder = new Dictionary<TileMask, (int Offset, int Count, ulong TotalChance)>(grouped.Count);
+    var mapBuilder = new Dictionary<TileMask, AtlasRange>(grouped.Count);
 
     foreach (var (mask, list) in grouped)
     {
@@ -38,7 +38,7 @@ public class TileAtlasResolver
       foreach (var atlas in list)
         totalChance = unchecked(totalChance + atlas.Chance);
 
-      mapBuilder[mask] = (offset, list.Count, totalChance);
+      mapBuilder[mask] = new(offset, list.Count, totalChance);
     }
 
     atlasArray = [.. atlasList];
@@ -46,8 +46,14 @@ public class TileAtlasResolver
   }
 
   public TileAtlas GetTileAtlas(TileMask tileMask)
+    => TryGetRange(tileMask, out var range) ? PickTileAtlas(range) : new TileAtlas();
+
+  internal bool TryGetRange(TileMask tileMask, out AtlasRange range)
+    => indexMap.TryGetValue(tileMask, out range);
+
+  internal TileAtlas PickTileAtlas(AtlasRange index)
   {
-    if (!indexMap.TryGetValue(tileMask, out var index))
+    if (index.Count == 0)
       return new TileAtlas();
 
     if (index.Count == 1 || index.TotalChance == 0)
@@ -66,3 +72,5 @@ public class TileAtlasResolver
     return atlasArray[index.Offset + index.Count - 1];
   }
 }
+
+internal readonly record struct AtlasRange(int Offset, int Count, ulong TotalChance);

@@ -121,6 +121,22 @@ public class AutoTiler
   }
 
   /// <summary>
+  /// Returns the tiles at the given positions, read under a single lock.
+  /// </summary>
+  public (Vector2 Position, TileData TileData)[] GetTiles(int layer, IReadOnlyCollection<Vector2> positions)
+  {
+    ValidateLayer(layer);
+    var tiles = new (Vector2, TileData)[positions.Count];
+    lock (layerToLock[layer])
+    {
+      int i = 0;
+      foreach (var position in positions)
+        tiles[i++] = (position, GetTileDataAt(layer, position));
+    }
+    return tiles;
+  }
+
+  /// <summary>
   /// Places tiles on the given layer and recomputes the affected positions. Returns affected positions.
   /// </summary>
   public IReadOnlyCollection<Vector2> PlaceTiles(int layer, IEnumerable<(Vector2 Position, int TileId)> tiles)
@@ -154,10 +170,7 @@ public class AutoTiler
     Span<int> tileMaskArray = stackalloc int[8];
     TileData tileData = autoTilerData.GetCenterAndSurrounding(layer, position, CELL_SURROUNDING_DIRECTIONS, tileMaskArray);
     if (tileData.IsEmpty())
-    {
-      autoTilerData.Remove(layer, position);
       return;
-    }
 
     TileMask tileMask = TileMask.FromArray(tileMaskArray);
     var bestMatch = tileSearcherById[tileData.CentreTileId].FindBestMatch(tileMask);

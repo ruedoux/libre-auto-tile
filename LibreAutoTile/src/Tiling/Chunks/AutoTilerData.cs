@@ -47,6 +47,7 @@ internal class AutoTilerData
     return chunk.Tiles[GetLocalIndex(position)];
   }
 
+  /// <summary>Returns the centre tile; neighbour ids are filled only when the centre is not empty.</summary>
   public TileData GetCenterAndSurrounding(
     int layer,
     Vector2 position,
@@ -56,13 +57,12 @@ internal class AutoTilerData
     long key = GetKey(position);
     ref var chunk = ref CollectionsMarshal.GetValueRefOrNullRef(chunks[layer], key);
     if (Unsafe.IsNullRef(ref chunk))
-    {
-      for (int i = 0; i < surroundingDirections.Length; i++)
-        surroundingCentreTileIds[i] = Get(layer, position + surroundingDirections[i]).CentreTileId;
       return TileData.Empty;
-    }
 
     TileData center = chunk.Tiles[GetLocalIndex(position)];
+    if (center.IsEmpty())
+      return center;
+
     for (int i = 0; i < surroundingDirections.Length; i++)
     {
       Vector2 neighbour = position + surroundingDirections[i];

@@ -29,10 +29,8 @@ internal sealed class ChunkArrayPool<T>
   }
 
   /// <summary>
-  /// Gives an array back to the pool to be reused.
-  /// Its filled with an empty value unless you pass <paramref name="alreadyCleared"/> = true
-  /// when the caller knows every element is already empty, to skip that work.
-  /// If the pool is full the array is not kept and is left to the garbage collector.
+  /// Gives an array back for reuse, filling it with the empty value unless <paramref name="alreadyCleared"/>.
+  /// Dropped if the pool is full.
   /// </summary>
   public void Return(T[] array, bool alreadyCleared = false)
   {

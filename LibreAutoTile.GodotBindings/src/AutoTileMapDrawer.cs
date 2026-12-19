@@ -1,4 +1,5 @@
 using Godot;
+using LibreAutoTile.Tiling.Search.Models;
 
 namespace LibreAutoTile.GodotBindings;
 
@@ -6,6 +7,12 @@ internal class AutoTileMapDrawer(TileMapLayer[] tileMapLayers, AutoTileMapResour
 {
   private readonly TileMapLayer[] tileMapLayers = tileMapLayers;
   private readonly AutoTileMapResource autoTileMapResource = autoTileMapResource;
+
+  private const int NO_SOURCE = -1;
+  private const int UNRESOLVED = -2;
+
+  // Indexed by TileAtlas.ImageFileId, filled the first time an image is drawn. Main thread only.
+  private int[] sourceIdByImageFileId = [];
 
   public void Clear()
   {
@@ -36,33 +43,36 @@ internal class AutoTileMapDrawer(TileMapLayer[] tileMapLayers, AutoTileMapResour
   private void DrawTilesImmediate(
     int tileLayer, IEnumerable<(Configuration.Models.Vector2, Tiling.TileData)> positionsToTileData)
   {
+    TileMapLayer tileMapLayer = tileMapLayers[tileLayer];
     foreach (var (position, tileData) in positionsToTileData)
     {
-      Vector2I? atlasCoords = null;
-      var sourceId = -1;
-      if (tileData.TileAtlas.ImageFileName is not null && tileData.TileAtlas.ImageFileName != "")
-      {
-        if (autoTileMapResource.ImageFileToSourceId.TryGetValue(tileData.TileAtlas.ImageFileName, out int overrideSourceId))
-        {
-          var atlas = GodotTypeMapper.Map(tileData.TileAtlas.Position.ToVector2());
-          var source = tileMapLayers[tileLayer].TileSet.GetSource(overrideSourceId);
-          if (source.HasTile(atlas))
-          {
-            atlasCoords = atlas;
-            sourceId = overrideSourceId;
-          }
-        }
-      }
-
-      tileMapLayers[tileLayer].SetCell(GodotTypeMapper.Map(position), sourceId, atlasCoords, tileData.TileAtlas.Position.Z);
+      TileAtlas tileAtlas = tileData.TileAtlas;
+      int sourceId = GetOrResolveSourceId(tileAtlas);
+      Vector2I? atlasCoords = sourceId == NO_SOURCE ? null : new Vector2I(tileAtlas.Position.X, tileAtlas.Position.Y);
+      tileMapLayer.SetCell(GodotTypeMapper.Map(position), sourceId, atlasCoords, tileAtlas.Position.Z);
     }
   }
 
   public int GetSourceId(string imageFileName)
   {
-    int sourceId = -1;
-    if (autoTileMapResource.ImageFileToSourceId.TryGetValue(imageFileName, out int foundSourceId))
-      return foundSourceId;
+    if (autoTileMapResource.ImageFileToSourceId.TryGetValue(imageFileName, out int sourceId))
+      return sourceId;
+    return -1;
+  }
+
+  private int GetOrResolveSourceId(TileAtlas tileAtlas)
+  {
+    int imageFileId = tileAtlas.ImageFileId;
+    if (imageFileId >= sourceIdByImageFileId.Length)
+    {
+      int oldLength = sourceIdByImageFileId.Length;
+      Array.Resize(ref sourceIdByImageFileId, imageFileId + 1);
+      Array.Fill(sourceIdByImageFileId, UNRESOLVED, oldLength, sourceIdByImageFileId.Length - oldLength);
+    }
+
+    ref int sourceId = ref sourceIdByImageFileId[imageFileId];
+    if (sourceId == UNRESOLVED)
+      sourceId = string.IsNullOrEmpty(tileAtlas.ImageFileName) ? NO_SOURCE : GetSourceId(tileAtlas.ImageFileName);
     return sourceId;
   }
 }
