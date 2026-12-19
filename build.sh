@@ -71,8 +71,73 @@ run_all_tests() {
   fi
 }
 
+check_release_ready() {
+  local version="$1"
+  if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9._]+)?$ ]]; then
+      error "Usage: $0 --publish <version> (x.x.x or x.x.x-suffix)"
+      exit 1
+  fi
+
+  if [[ ! -f release-notes.md ]]; then
+      error "release-notes.md not found."
+      exit 1
+  fi
+
+  if ! gh auth status &> /dev/null; then
+      error "GitHub CLI (gh) not authenticated."
+      exit 1
+  fi
+
+  if [[ -n "$(git status --porcelain)" ]]; then
+      error "Uncommitted changes found. Commit or stash them to publish a clean version."
+      exit 1
+  fi
+
+  git fetch --quiet origin
+  if ! git rev-parse --quiet --verify "@{u}" > /dev/null; then
+      error "Current branch has no upstream. Push it to publish a clean version."
+      exit 1
+  fi
+  if [[ "$(git rev-parse HEAD)" != "$(git rev-parse "@{u}")" ]]; then
+      error "HEAD differs from its upstream. Push or pull to publish a clean version."
+      exit 1
+  fi
+
+  if git rev-parse --quiet --verify "refs/tags/$version" > /dev/null \
+      || [[ -n "$(git ls-remote --tags origin "refs/tags/$version")" ]]; then
+      error "Tag '$version' already exists."
+      exit 1
+  fi
+}
+
+publish() {
+  local version="$1"
+  check_release_ready "$version"
+  run_all_tests
+
+  rm -rf "$CURRENT_PATH/build"
+  mkdir -p "$EXPORT_OUTPUT"
+  build_libs
+  build_gui
+
+  # CI skips the confirmation prompt
+  local confirm="y"
+  if [[ "${CI:-}" != "true" ]]; then
+      read -p "Tag $(git rev-parse --short HEAD) as '$version' and publish to GitHub? [y/N] " confirm
+  fi
+  if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+      echo "Aborted."
+      exit 1
+  fi
+
+  info "Tagging and publishing version $version"
+  git tag -a "$version" -m "$version"
+  git push origin "$version"
+  gh release create "$version" "$EXPORT_OUTPUT"/* --verify-tag --title "$version" --notes-file release-notes.md
+}
+
 help() {
-  echo "Usage: $0 [--build-gui|--build-libs|--build-all|--run-tests|--run-benchmark]"
+  echo "Usage: $0 [--build-gui|--build-libs|--build-all|--run-tests|--run-benchmark|--publish <version>]"
 }
 
 if [[ $# -eq 0 ]]; then
@@ -105,6 +170,9 @@ case "$1" in
     ;;
   --run-benchmark)
     run_benchmark
+    ;;
+  --publish)
+    publish "${2:-}"
     ;;
   *)
     help

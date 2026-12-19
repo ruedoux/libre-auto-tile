@@ -1,7 +1,7 @@
 ## Breaking Changes
 
 - **Namespaces and projects renamed**: the prefix is gone (`Qwaitumin.LibreAutoTile.*` → `LibreAutoTile.*`), and the `.csproj`/`.sln` files are renamed to match
-- **NuGet distribution dropped**: link the `.csproj` from the repository instead. The `build.sh --publish` option has been removed
+- **NuGet distribution dropped**: link the `.csproj` from the repository instead
 - **Targets .NET 10** and GodotSharp 4.7.2
 - **Godot bindings `AutoTileMap` API reworked**:
   - Constructors are now `AutoTileMap(layerCount, configuration)` and `AutoTileMap(layerCount, tileSet, configuration)`. The `TileShapeEnum` parameter is removed because the shape now comes from the configuration
