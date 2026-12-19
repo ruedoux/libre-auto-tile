@@ -1,6 +1,6 @@
 # LibreAutoTile
 
-Implementation of an autotile algorithm for tilemaps with JSON configuration, supporting various tile ID terrain transitions.
+Implementation of an autotile algorithm for tilemaps with JSON configuration, supporting various tile ID terrain transitions. Meant for runtime TileMap editing and procedural maps with transient terrains.
 
 ![GUI Demo](resources/gui.gif)
 
@@ -12,7 +12,7 @@ Implementation of an autotile algorithm for tilemaps with JSON configuration, su
 - Fully async compatible
 - Dedicated GUI for configuration
 - Game engine agnostic core library
-- [High performance](LibreAutoTile.Benchmarks/README.md)
+- [High performance](LibreAutoTile.Benchmarks/README.md), ~130x faster than Godot terrains with [AOT](LibreAutoTile.GodotExample/Scenes/Comparasion)
 
 ## Usage
 
