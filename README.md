@@ -56,7 +56,26 @@ Currently, only Godot engine bindings are supported. Contributions for other gam
 
 Example usage in a live project [here](LibreAutoTile.GodotExample/Scenes/Examples).
 
-Library bindings draw terrains [60x](LibreAutoTile.GodotExample/Scenes/Comparasion) faster than the Godot terrain implementation (relative, might vary).
+Library bindings draw terrains [~55x (JIT) and ~130x (AOT)](LibreAutoTile.GodotExample/Scenes/Comparasion) faster than the Godot terrain implementation (relative, might vary).
+
+| 512x512 map, exported release build | Time |
+|---|---|
+| Godot terrain (`SetCellsTerrainConnect`) | ~18-22 s |
+| LibreAutoTile, JIT | ~380-400 ms |
+| LibreAutoTile, AOT | ~140 ms |
+
+With JIT the first large draws run before .NET optimizes the code, so they are slower. For AOT set `PublishAot` and keep Godots assemblies from being trimmed in your games `.csproj`, as in the [example project](LibreAutoTile.GodotExample/LibreAutoTile.GodotExample.csproj):
+
+```xml
+<PropertyGroup>
+  <PublishAot>true</PublishAot>
+</PropertyGroup>
+<ItemGroup>
+  <TrimmerRootAssembly Include="GodotSharp" />
+  <TrimmerRootAssembly Include="LibreAutoTile.GodotBindings" />
+  <TrimmerRootAssembly Include="$(TargetName)" />
+</ItemGroup>
+```
 
 ## Contributions
 

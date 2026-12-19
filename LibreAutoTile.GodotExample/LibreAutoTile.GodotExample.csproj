@@ -7,5 +7,21 @@
     <RootNamespace>LibreAutoTile.GodotExample</RootNamespace>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- Exports compile ahead of time: no JIT warm-up, so the first draw already runs optimized code. -->
+    <PublishAot>true</PublishAot>
   </PropertyGroup>
+
+  <!-- Godot looks up script and engine classes by reflection, so AOT trimming must keep them. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="GodotSharp" />
+    <TrimmerRootAssembly Include="LibreAutoTile.GodotBindings" />
+    <TrimmerRootAssembly Include="$(TargetName)" />
+  </ItemGroup>
+
+  <!-- Godot looks up script and engine classes by reflection, so AOT trimming must keep them. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="GodotSharp" />
+    <TrimmerRootAssembly Include="LibreAutoTile.GodotBindings" />
+    <TrimmerRootAssembly Include="$(TargetName)" />
+  </ItemGroup>
 </Project>
