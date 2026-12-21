@@ -7,6 +7,8 @@ namespace LibreAutoTile.Tests.Tiling.Search;
 [TestClass]
 public class TileAtlasResolverTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<TileAtlasResolverTest>();
+
   [TestMethod]
   public void GetTileAtlas_ShouldReturnAtlas_WhenGivenAtlasExists()
   {

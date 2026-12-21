@@ -10,6 +10,8 @@ namespace LibreAutoTile.Tests.Tiling;
 [TestClass]
 public class AutoTilerTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<AutoTilerTest>();
+
   [TestMethod]
   public void PlaceTile_ThrowsException_WhenWrongLayer()
   {

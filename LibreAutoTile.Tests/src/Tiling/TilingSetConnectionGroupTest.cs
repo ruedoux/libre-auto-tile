@@ -9,6 +9,8 @@ namespace LibreAutoTile.Tests.Tiling;
 [TestClass]
 public class TilingSetConnectionGroupTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<TilingSetConnectionGroupTest>();
+
   private string jsonString = "";
 
   [BeforeAll]

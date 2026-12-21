@@ -9,6 +9,8 @@ namespace LibreAutoTile.Tests;
 [TestClass]
 public class AutoTileDrawerTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<AutoTileDrawerTest>();
+
   [TestMethod]
   public void DrawTiles_ShouldDrawTiles_WhenMockedDrawer()
   {
@@ -38,15 +40,13 @@ public class AutoTileDrawerTest
     AutoTileDrawer autoTileDrawer = new(testTileMapDrawer, autoTiler);
 
     // When
-    var _ = autoTileDrawer.DrawTilesAsync(0, Helpers.GetMockedPositionsToTileIds(positions));
+    Assertions.AssertAwaitAtMost(100, () => // 100ms is more than enough for 16x16 tiles
+      autoTileDrawer.DrawTilesAsync(0, Helpers.GetMockedPositionsToTileIds(positions)));
 
     // Then
-    Assertions.AssertAwaitAtMost(100, () => // 100ms is more than enough for 16x16 tiles
-    {
-      foreach (var position in positions)
-        Assertions.AssertEqual(
-          Helpers.TILE_ID, testTileMapDrawer.Data[0][new(position.X, position.Y)].CentreTileId);
-    });
+    foreach (var position in positions)
+      Assertions.AssertEqual(
+        Helpers.TILE_ID, testTileMapDrawer.Data[0][new(position.X, position.Y)].CentreTileId);
   }
 
   [TestMethod]

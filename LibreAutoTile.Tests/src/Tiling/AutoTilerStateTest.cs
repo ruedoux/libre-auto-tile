@@ -10,6 +10,8 @@ namespace LibreAutoTile.Tests.Tiling;
 [TestClass]
 public class AutoTilerStateTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<AutoTilerStateTest>();
+
   [TestMethod]
   public void SaveState_LoadState_RoundTrip_RestoresTileIds()
   {
@@ -57,7 +59,7 @@ public class AutoTilerStateTest
     autoTiler.PlaceTiles(0, [(new Vector2(0, 0), 0), (new Vector2(2, 2), 0)]);
 
     using var directory = new SimpleTestDirectory();
-    string filePath = directory.GetRelativePath("state.json");
+    string filePath = Path.Combine(directory.DirectoryInfo.FullName, "state.json");
 
     // When
     autoTiler.SaveState().SaveToFile(filePath);

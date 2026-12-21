@@ -7,6 +7,8 @@ namespace LibreAutoTile.Tests.Tiling.Search;
 [TestClass]
 public class TileSearcherTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<TileSearcherTest>();
+
   [TestMethod]
   public void FindBestMatch_ShouldFindBestResult_WhenGivenExactTileMask()
   {

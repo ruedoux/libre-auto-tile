@@ -6,6 +6,8 @@ namespace LibreAutoTile.Tests.Configuration;
 [TestClass]
 public class TileMaskDefinitionTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<TileMaskDefinitionTest>();
+
   private static readonly int[][] DEFAULT_TILEMASKS = [[0, 0, 0, 0, 0, 0, 0, 0]];
 
   [TestMethod]

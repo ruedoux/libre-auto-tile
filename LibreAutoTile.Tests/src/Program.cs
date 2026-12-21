@@ -1,4 +1,6 @@
-﻿using SimpleTest;
+﻿// For [ModuleInitializer] in test class registration
+global using System.Runtime.CompilerServices;
+using SimpleTest;
 
 namespace LibreAutoTile.Tests;
 

@@ -7,6 +7,8 @@ namespace LibreAutoTile.GodotBindings.Tests;
 [TestClass]
 public class AutoTileMapTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<AutoTileMapTest>();
+
   private enum TILES { GRASS = 0, WATER = 1 }
   private const string SQUARE_CONFIG_PATH = "../resources/configurations/ExampleConfigurationTransient.json";
   private const string ISOMETRIC_CONFIG_PATH = "../resources/configurations/ExampleConfigurationIsometric.json";

@@ -8,6 +8,8 @@ namespace LibreAutoTile.Tests.Tiling;
 [TestClass]
 public class AutoTileConfigurationExtractorTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<AutoTileConfigurationExtractorTest>();
+
   [TestMethod]
   public void GetImageFileNameToAtlasPositions_CollectsAllAtlasPositions_WhenMultipleDefinitions()
   {

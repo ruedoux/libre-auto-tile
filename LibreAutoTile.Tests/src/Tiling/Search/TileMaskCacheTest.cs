@@ -7,6 +7,8 @@ namespace LibreAutoTile.Tests.Tiling.Search;
 [TestClass]
 public class TileMaskCacheTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<TileMaskCacheTest>();
+
   [TestMethod]
   public void Constructor_ShouldThrow_WhenCapacityIsZeroOrLess()
   {

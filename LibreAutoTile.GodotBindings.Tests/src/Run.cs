@@ -1,3 +1,5 @@
+// For [ModuleInitializer] in test class registration
+global using System.Runtime.CompilerServices;
 using Godot;
 using SimpleTest;
 

@@ -8,6 +8,8 @@ namespace LibreAutoTile.Tests.Configuration;
 [TestClass]
 public class AutoTileConfigurationTest
 {
+  [ModuleInitializer] internal static void Register() => SimpleTestRegistry.Add<AutoTileConfigurationTest>();
+
   private const uint TILE_SIZE = 16;
   private const string AUTOTILE_MOCK_PATH = "../resources/configurations/ExampleConfigurationTransient.json";
 

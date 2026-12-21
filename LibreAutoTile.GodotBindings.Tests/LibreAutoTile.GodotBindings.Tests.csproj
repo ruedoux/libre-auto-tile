@@ -2,6 +2,8 @@
   <PropertyGroup>
     <RootNamespace>LibreAutoTile.GodotBindings.Tests</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- Godot builds a library; test classes register via [ModuleInitializer] on purpose -->
+    <NoWarn>$(NoWarn);CA2255</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
